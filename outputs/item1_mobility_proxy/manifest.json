@@ -1,0 +1,47 @@
+{
+  "indices": [
+    "stay_share",
+    "neg_travel"
+  ],
+  "cells": [
+    [
+      "stay_share",
+      "rank",
+      0.0
+    ],
+    [
+      "stay_share",
+      "rank",
+      0.4314
+    ],
+    [
+      "neg_travel",
+      "rank",
+      0.0
+    ],
+    [
+      "neg_travel",
+      "rank",
+      0.4314
+    ],
+    [
+      "stay_share",
+      "raw",
+      0.0
+    ],
+    [
+      "neg_travel",
+      "raw",
+      0.0
+    ]
+  ],
+  "dose": 0.10712465128295336,
+  "iterations": 60,
+  "paired_draws": 16,
+  "benchmark_hazard": 0.10158632240726928,
+  "within_county_association_survives": false,
+  "obtainable_detectable": true,
+  "oracle_detectable": true,
+  "source": "GeoDS/SafeGraph weekly county-to-county flows, Kang et al. 2020",
+  "note": "Amendment 1 still binds: this identifies a transmission level, not the response slope the optimizer consumes"
+}

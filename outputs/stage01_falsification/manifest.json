@@ -1,0 +1,11 @@
+{
+  "counties": 3133,
+  "states": 51,
+  "train_weeks": 8,
+  "pseudo_count": 5.0,
+  "benchmark_hazard_reduction": 0.10158632240726928,
+  "generation_interval": "gamma mean 6.5 d sd 4.0 d, 21-day horizon",
+  "rank_transform_alters_structure": false,
+  "theta_vs_cori_spearman": 0.2587688297641947,
+  "note": "theta tests a transmission LEVEL; the model's p is a response SLOPE, unidentified without intervention variation"
+}

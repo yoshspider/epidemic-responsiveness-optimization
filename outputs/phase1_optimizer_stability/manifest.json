@@ -1,0 +1,75 @@
+{
+  "configurations": [
+    {
+      "dose": "cached",
+      "dose_value": 0.10712465128295336,
+      "iterations": 60,
+      "start": "warm",
+      "epidemic_only": 3499661.4375,
+      "county_predictor": 3457266.125,
+      "mean_difference": 42395.3125,
+      "sd_difference": 2821.296669234438,
+      "gain_pct": 1.2114118253188866
+    },
+    {
+      "dose": "published",
+      "dose_value": 0.1071261202214689,
+      "iterations": 60,
+      "start": "warm",
+      "epidemic_only": 3500161.5,
+      "county_predictor": 3456729.6875,
+      "mean_difference": 43431.8125,
+      "sd_difference": 2755.962341754086,
+      "gain_pct": 1.2408516721299834
+    },
+    {
+      "dose": "cached",
+      "dose_value": 0.10712465128295336,
+      "iterations": 30,
+      "start": "warm",
+      "epidemic_only": 3514869.6875,
+      "county_predictor": 3462206.375,
+      "mean_difference": 52663.3125,
+      "sd_difference": 2945.547729908084,
+      "gain_pct": 1.498300568219857
+    },
+    {
+      "dose": "cached",
+      "dose_value": 0.10712465128295336,
+      "iterations": 120,
+      "start": "warm",
+      "epidemic_only": 3498216.4375,
+      "county_predictor": 3454889.75,
+      "mean_difference": 43326.6875,
+      "sd_difference": 2870.6571772273096,
+      "gain_pct": 1.2385365020742833
+    },
+    {
+      "dose": "cached",
+      "dose_value": 0.10712465128295336,
+      "iterations": 60,
+      "start": "cold",
+      "epidemic_only": 3499661.4375,
+      "county_predictor": 3436289.625,
+      "mean_difference": 63371.8125,
+      "sd_difference": 3646.6728254442205,
+      "gain_pct": 1.8107983766929792
+    },
+    {
+      "dose": "published",
+      "dose_value": 0.1071261202214689,
+      "iterations": 60,
+      "start": "cold",
+      "epidemic_only": 3500161.5,
+      "county_predictor": 3436424.75,
+      "mean_difference": 63736.75,
+      "sd_difference": 3506.662715460385,
+      "gain_pct": 1.8209659754271357
+    }
+  ],
+  "paired_draws": 16,
+  "gain_pct_min": 1.2114118253188866,
+  "gain_pct_max": 1.8209659754271357,
+  "gain_pct_spread": 0.6095541501082491,
+  "published_gain_pct": 1.26791457618749
+}

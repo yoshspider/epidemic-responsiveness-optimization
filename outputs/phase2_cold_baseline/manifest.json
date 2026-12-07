@@ -1,0 +1,11 @@
+{
+  "counties": 3133,
+  "clusters": 51,
+  "weekly_dose": 0.10712465128295336,
+  "target_baseline": 3500000.0,
+  "iterations": 60,
+  "starts": "cold (none)",
+  "paired_draws": 16,
+  "oracle_gap": 197618.75,
+  "predictor_correlation": 0.47761100011487195
+}

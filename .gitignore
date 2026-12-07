@@ -1,25 +1,24 @@
-.deps/
+# Caches and environments
 __pycache__/
-outputs/
-.venv/
-data/raw/
-data/transformed/
-data/source_metadata/
-data/
-.env
-.env.*
-*.pem
-*.key
 *.pyc
 *.egg-info/
 .pytest_cache/
 .ruff_cache/
+.venv/
 build/
 dist/
-.publish/
-.test-tmp/
-colab/research_source.zip
-EVALUATION_REPORT.md
-MULTI_MONTH_STUDY.md
-tools/build_visuals.py
-tools/preview_visuals.py
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Inputs: large, immutable, and re-fetchable from data/raw/bootstrap_downloads.json,
+# which records every source URL with its sha256. 777 MB, so it stays out of git.
+data/
+
+# Results: the small tables that back every number in the paper ARE tracked, so
+# a reader can check a claim without a 90-minute rerun. The large arrays are not.
+outputs/**/*.npz
+outputs/**/*.npy

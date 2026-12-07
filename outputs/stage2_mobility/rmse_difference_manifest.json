@@ -1,0 +1,31 @@
+{
+  "shares": [
+    0.0,
+    0.248,
+    0.4314
+  ],
+  "pairs": [
+    [
+      0.0,
+      0.248
+    ],
+    [
+      0.0,
+      0.4314
+    ],
+    [
+      0.248,
+      0.4314
+    ]
+  ],
+  "replicates": 4000,
+  "clusters": 51,
+  "counties_used": 3132,
+  "beta_total": {
+    "0.0": 0.13842334342572823,
+    "0.248": 0.1392460392164033,
+    "0.4314": 0.13899139992316137
+  },
+  "production_distinguishable_from_zero": false,
+  "note": "models fixed at full-sample fits; paired per-county held-out squared Anscombe loss; states resampled as clusters"
+}

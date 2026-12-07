@@ -1,0 +1,37 @@
+test,statistic,p_value,mean_difference,sd_difference,draws,degrees_of_freedom,ci_low,ci_high,assumption,contrast,trials,ties,enumerations,exact,alpha,power,detectable_difference,observed_difference,draws_for_observed_effect,replicates,clusters,total_difference
+paired_t,62.28477235018273,1.584116175127854e-19,42923.75,2756.6127886713916,16.0,15.0,41454.85473107584,44392.64526892416,mean of the paired difference is approximately normal,state_mean_vs_epidemic_only,,,,,,,,,,,,
+wilcoxon,0.0,3.0517578125e-05,,,16.0,,,,difference distribution is symmetric about its center,state_mean_vs_epidemic_only,,,,,,,,,,,,
+sign,16.0,3.0517578125e-05,,,16.0,,,,each draw equally likely to favor either arm,state_mean_vs_epidemic_only,16.0,0.0,,,,,,,,,,
+sign_flip,,3.0517578125e-05,42923.75,,16.0,,,,sharp null of no effect on any realization (design-based),state_mean_vs_epidemic_only,,,65536.0,True,,,,,,,,
+mdes,,,,2756.6127886713916,16.0,,,,observed paired SD estimates the design's noise,state_mean_vs_epidemic_only,,,,,0.05,0.8,2065.8707617320415,42923.75,1.0,,,
+state_sign_flip_randomization,,0.18618138186181382,841.6421568627451,,,,,,cluster-level Rademacher weights exchange sign,state_mean_vs_epidemic_only,,,,,,,,,,10000.0,51.0,42923.75
+paired_t,74.87156400232637,1.010183451362192e-20,50912.75,2720.0046200941156,16.0,15.0,49463.36184714529,52362.13815285471,mean of the paired difference is approximately normal,county_predictor_vs_epidemic_only,,,,,,,,,,,,
+wilcoxon,0.0,3.0517578125e-05,,,16.0,,,,difference distribution is symmetric about its center,county_predictor_vs_epidemic_only,,,,,,,,,,,,
+sign,16.0,3.0517578125e-05,,,16.0,,,,each draw equally likely to favor either arm,county_predictor_vs_epidemic_only,16.0,0.0,,,,,,,,,,
+sign_flip,,3.0517578125e-05,50912.75,,16.0,,,,sharp null of no effect on any realization (design-based),county_predictor_vs_epidemic_only,,,65536.0,True,,,,,,,,
+mdes,,,,2720.0046200941156,16.0,,,,observed paired SD estimates the design's noise,county_predictor_vs_epidemic_only,,,,,0.05,0.8,2038.4357351606081,50912.75,1.0,,,
+state_sign_flip_randomization,,0.06679332066793321,998.2892156862745,,,,,,cluster-level Rademacher weights exchange sign,county_predictor_vs_epidemic_only,,,,,,,,,,10000.0,51.0,50912.75
+paired_t,240.05502947158584,2.641714980515315e-28,175392.4375,2922.5371846793214,16.0,15.0,173835.12736145876,176949.74763854124,mean of the paired difference is approximately normal,exact_county_scores_vs_epidemic_only,,,,,,,,,,,,
+wilcoxon,0.0,3.0517578125e-05,,,16.0,,,,difference distribution is symmetric about its center,exact_county_scores_vs_epidemic_only,,,,,,,,,,,,
+sign,16.0,3.0517578125e-05,,,16.0,,,,each draw equally likely to favor either arm,exact_county_scores_vs_epidemic_only,16.0,0.0,,,,,,,,,,
+sign_flip,,3.0517578125e-05,175392.4375,,16.0,,,,sharp null of no effect on any realization (design-based),exact_county_scores_vs_epidemic_only,,,65536.0,True,,,,,,,,
+mdes,,,,2922.5371846793214,16.0,,,,observed paired SD estimates the design's noise,exact_county_scores_vs_epidemic_only,,,,,0.05,0.8,2190.2184248421877,175392.4375,1.0,,,
+state_sign_flip_randomization,,9.999000099990002e-05,3439.0674019607845,,,,,,cluster-level Rademacher weights exchange sign,exact_county_scores_vs_epidemic_only,,,,,,,,,,10000.0,51.0,175392.4375
+paired_t,19.20742609682449,5.663918631479465e-12,7989.0,1663.7315087878012,16.0,15.0,7102.4600579153785,8875.53994208462,mean of the paired difference is approximately normal,county_predictor_vs_state_mean,,,,,,,,,,,,
+wilcoxon,0.0,3.0517578125e-05,,,16.0,,,,difference distribution is symmetric about its center,county_predictor_vs_state_mean,,,,,,,,,,,,
+sign,16.0,3.0517578125e-05,,,16.0,,,,each draw equally likely to favor either arm,county_predictor_vs_state_mean,16.0,0.0,,,,,,,,,,
+sign_flip,,3.0517578125e-05,7989.0,,16.0,,,,sharp null of no effect on any realization (design-based),county_predictor_vs_state_mean,,,65536.0,True,,,,,,,,
+mdes,,,,1663.7315087878012,16.0,,,,observed paired SD estimates the design's noise,county_predictor_vs_state_mean,,,,,0.05,0.8,1246.8397061429926,7989.0,1.0,,,
+state_sign_flip_randomization,,0.6773322667733227,156.64705882352942,,,,,,cluster-level Rademacher weights exchange sign,county_predictor_vs_state_mean,,,,,,,,,,10000.0,51.0,7989.0
+paired_t,138.7890856128312,9.764048459737786e-25,124479.6875,3587.59298543838,16.0,15.0,122567.99414038389,126391.38085961611,mean of the paired difference is approximately normal,exact_county_scores_vs_county_predictor,,,,,,,,,,,,
+wilcoxon,0.0,3.0517578125e-05,,,16.0,,,,difference distribution is symmetric about its center,exact_county_scores_vs_county_predictor,,,,,,,,,,,,
+sign,16.0,3.0517578125e-05,,,16.0,,,,each draw equally likely to favor either arm,exact_county_scores_vs_county_predictor,16.0,0.0,,,,,,,,,,
+sign_flip,,3.0517578125e-05,124479.6875,,16.0,,,,sharp null of no effect on any realization (design-based),exact_county_scores_vs_county_predictor,,,65536.0,True,,,,,,,,
+mdes,,,,3587.59298543838,16.0,,,,observed paired SD estimates the design's noise,exact_county_scores_vs_county_predictor,,,,,0.05,0.8,2688.6269569924784,124479.6875,1.0,,,
+state_sign_flip_randomization,,9.999000099990002e-05,2440.7781862745096,,,,,,cluster-level Rademacher weights exchange sign,exact_county_scores_vs_county_predictor,,,,,,,,,,10000.0,51.0,124479.6875
+paired_t,138.21412556289079,1.039090321284295e-24,132468.6875,3833.723563651923,16.0,15.0,130425.8404131135,134511.5345868865,mean of the paired difference is approximately normal,exact_county_scores_vs_state_mean,,,,,,,,,,,,
+wilcoxon,0.0,3.0517578125e-05,,,16.0,,,,difference distribution is symmetric about its center,exact_county_scores_vs_state_mean,,,,,,,,,,,,
+sign,16.0,3.0517578125e-05,,,16.0,,,,each draw equally likely to favor either arm,exact_county_scores_vs_state_mean,16.0,0.0,,,,,,,,,,
+sign_flip,,3.0517578125e-05,132468.6875,,16.0,,,,sharp null of no effect on any realization (design-based),exact_county_scores_vs_state_mean,,,65536.0,True,,,,,,,,
+mdes,,,,3833.723563651923,16.0,,,,observed paired SD estimates the design's noise,exact_county_scores_vs_state_mean,,,,,0.05,0.8,2873.083028294618,132468.6875,1.0,,,
+state_sign_flip_randomization,,9.999000099990002e-05,2597.4252450980393,,,,,,cluster-level Rademacher weights exchange sign,exact_county_scores_vs_state_mean,,,,,,,,,,10000.0,51.0,132468.6875

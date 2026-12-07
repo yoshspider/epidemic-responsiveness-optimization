@@ -1,0 +1,9 @@
+policy,belief,action,model,mean_infections,gain,gain_pct,share_of_oracle_pct
+epidemic_only,flat,county,county,3499661.4375,0.0,0.0,0.0
+state_mean,state,county,county,3441778.625,57882.8125,1.6539546334330233,29.29014200322591
+exact_county_scores,county,county,county,3302042.6875,197618.75,5.646796226699286,100.0
+state_action_flat,flat,state,county,3848525.25,-348863.8125,-9.968501774537726,-176.53376134602613
+state_action_state,state,state,county,3764541.0625,-264879.625,-7.568721424356353,-134.03567475252223
+state_action_county,county,state,county,3758553.4375,-258892.0,-7.397629874304092,-131.00578765931877
+state_model_flat,flat,state,state,3854874.75,-355213.3125,-10.149933610542291,-179.74676618488883
+state_model_state,state,state,state,3770929.8125,-271268.375,-7.751274797421029,-137.26854106707992
