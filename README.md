@@ -8,10 +8,11 @@ planners that differ only in what they know about county "responsiveness".
 **The answer is no, and the reason is now measured rather than asserted.** What
 matters is not behavioral information but **allocation resolution**: 57-63% of
 the marginal value of a dose varies *within* states, so a planner constrained
-to state-level allocation cannot reach it regardless of what it knows. See
-[docs/RESULTS_AND_PLAN.md](docs/RESULTS_AND_PLAN.md) for the full record and
-[docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) for the decision rules, which
-were fixed before the analyses ran.
+to state-level allocation cannot reach it regardless of what it knows.
+
+This repository holds the code and the tables it writes, nothing else. The
+consolidated results record, the pre-registration with its amendments, and the
+midterm writeup live with the paper.
 
 | Finding | Size | Status |
 |---|---:|---|
@@ -37,9 +38,8 @@ these simulations do not identify causal effects of spending.
 |---|---|
 | `epidemic/` | The model: mechanisms, adjoint gradient, optimizer, shared replay inputs, test battery, and three packaged experiments |
 | `analysis/` | One script per experiment, each writing one directory under `outputs/`. See [analysis/README.md](analysis/README.md) |
-| `docs/` | The consolidated results and the pre-registration with its amendments |
 | `outputs/` | Results. The small tables that back every number are versioned; the large `.npz` arrays are not |
-| `results/` | The midterm writeup, kept as provenance — its headline is superseded, see below |
+| `results/` | The midterm result tables, kept as provenance — their headline is superseded, see below |
 | `tests/` | Unit tests for the mechanisms and the state aggregation |
 | `data/` | Public inputs, 777 MB, not versioned. Re-fetchable from `data/raw/bootstrap_downloads.json`, which records every source URL with its sha256 |
 
@@ -74,7 +74,7 @@ budget, which `analysis/item3_convergence.py` quantifies.
 ## On the midterm headline
 
 The midterm reported a county predictor beating epidemic-only planning by
-**1.27%** ([results/README.md](results/README.md)). That figure does not
+**1.27%** (`results/summary.csv`). That figure does not
 survive scrutiny and the current record supersedes it three ways: it is not
 reproducible (cold starts give 1.21%-1.82% depending on the optimizer
 configuration), the gain is not distinguishable from a 51-number state lookup
@@ -82,5 +82,15 @@ table once inference is clustered on states, and the responsiveness channel it
 attributes the gain to is an artifact of an undeclared percentile-rank
 transform. `results/` is retained because reproducing and then overturning that
 number is part of the result.
+
+## Data sources
+
+Every input is public. `python -m epidemic.data` fetches them and records each
+source URL with its sha256 in `data/raw/bootstrap_downloads.json`.
+
+- County COVID-19 reports and the July 2020 masking survey — [NYT data archive](https://github.com/nytimes/covid-19-data)
+- County populations — [Census population estimates](https://www.census.gov/programs-surveys/popest/data/data-sets.html)
+- Weekly county-to-county flows — [GeoDS mobility data](https://github.com/GeoDS/COVID19USFlows-WeeklyFlows)
+- Pre-pandemic county characteristics — [CDC Social Vulnerability Index](https://www.atsdr.cdc.gov/place-health/php/svi/)
 
 [Midterm archive with earlier code, results, and maps](https://github.com/yoshspider/epidemic-responsiveness-optimization/tree/02695ee)
