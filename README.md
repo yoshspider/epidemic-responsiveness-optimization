@@ -1,42 +1,86 @@
 # Behavioral responsiveness in epidemic resource allocation
 
-Can county-level behavioral information improve the allocation of a fixed epidemic-intervention budget?
+Does county-level behavioral information improve the allocation of a fixed
+epidemic-intervention budget? A metapopulation SIR over 3,133 US counties
+allocates a fixed weekly budget across twelve weeks of autumn 2020, comparing
+planners that differ only in what they know about county "responsiveness".
 
-**Main experiment:** [Case-calibrated proxy analysis](results/README.md) compares three planners over the same twelve weeks: epidemic only, a county predictor, and exact county scores. The replay uses NYT cases, observed mobility, and paired stochastic runs.
+**The answer is no, and the reason is now measured rather than asserted.** What
+matters is not behavioral information but **allocation resolution**: 57-63% of
+the marginal value of a dose varies *within* states, so a planner constrained
+to state-level allocation cannot reach it regardless of what it knows. See
+[docs/RESULTS_AND_PLAN.md](docs/RESULTS_AND_PLAN.md) for the full record and
+[docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) for the decision rules, which
+were fixed before the analyses ran.
 
-The project studies how knowledge of county responsiveness changes allocation in a mobility-coupled SIR model. The current code reproduces the U.S. county replay.
+| Finding | Size | Status |
+|---|---:|---|
+| Allocating per county rather than per state | 260,000-515,000 infections | Robust: 10 of 12 specifications, both proxies, p = 1e-04 |
+| Knowing every county's true responsiveness | 7,600-377,000 infections | Artifact: significant only under a percentile-rank surface |
+| Knowing *predicted* county responsiveness | bounded under ~44,000 | Null in every well-identified specification tested |
+| Aggregating the SIR itself to states | 6,350-6,389 infections | Nearly free |
 
-**Interpretation:** synthetic mechanism results demonstrate potential. Assigning survey fractions as responsiveness is a modeling assumption; the empirical-input simulations do not identify causal effects of spending.
+The behavioral path is closed by seven independent obstructions, including two
+that no better data would fix: the optimizer consumes a response *slope*, which
+no record without intervention dose variation can identify, and the measured
+value of responsiveness information turns out to be a function of the proxy
+surface's spatial statistics rather than of its epidemiological content.
 
-## Main result at the smaller budget
+**Interpretation.** These are internal-validity claims about a model class, not
+empirical claims about COVID-19. Assigning survey fractions or mobility indices
+as responsiveness is a modeling assumption; the dose has no physical units; and
+these simulations do not identify causal effects of spending.
 
-In the 12-week U.S. replay, the reference with no added intervention produced **7.03 million modeled infections**. We chose a smaller weekly dose to bring epidemic-only planning near **3.5 million**, then held that dose fixed for all three planners across 16 paired simulation runs.
+## Layout
 
-| Planner | Mean modeled infections | Fewer than epidemic-only planning |
-|---|---:|---:|
-| Epidemic only | 3,500,157 | Baseline |
-| County predictor | 3,455,778 | **1.27%** |
-| Exact county scores (oracle) | 3,326,142 | **4.97%** |
+| Directory | Contents |
+|---|---|
+| `epidemic/` | The model: mechanisms, adjoint gradient, optimizer, shared replay inputs, test battery, and three packaged experiments |
+| `analysis/` | One script per experiment, each writing one directory under `outputs/`. See [analysis/README.md](analysis/README.md) |
+| `docs/` | The consolidated results and the pre-registration with its amendments |
+| `outputs/` | Results. The small tables that back every number are versioned; the large `.npz` arrays are not |
+| `results/` | The midterm writeup, kept as provenance — its headline is superseded, see below |
+| `tests/` | Unit tests for the mechanisms and the state aggregation |
+| `data/` | Public inputs, 777 MB, not versioned. Re-fetchable from `data/raw/bootstrap_downloads.json`, which records every source URL with its sha256 |
 
-The case data calibrate transmission. The budget target is illustrative, and the intervention effect uses county masking ranks as a proxy for responsiveness. [Smaller-budget methods and results](results/README.md#results)
+## Reproduce
 
-## Reproduce the result
-
-Run from the repository root in Python 3.11 or newer. The data command downloads the required public sources and reuses cached copies.
+Python 3.11 or newer. The first command downloads the public sources and reuses
+cached copies.
 
 ```bash
 python -m pip install -e .
 python -m epidemic.data
 python -m epidemic.us_weekly_case_calibration
-python -m epidemic.us_case_calibrated_proxy --target-baseline 3500000
-python -m unittest discover -s tests -v
+python -m pytest tests/ -q
 ```
 
-| Module | Purpose |
-|---|---|
-| `data.py` | Download and prepare the county data and mobility matrices |
-| `us_weekly_case_calibration.py` | Fit the case-based epidemic and write the replay inputs |
-| `responsiveness_mechanisms.py` | Simulate expected infections and optimize the weekly allocation |
-| `us_case_calibrated_proxy.py` | Build county predictions and compare the three plans in matched stochastic runs |
+That writes the shared inputs every experiment reads. Then run any script in
+`analysis/`, or one of the packaged experiments:
 
-[Replay methods and results](results/README.md) · [Data sources](results/README.md#data-sources) · [Midterm archive with earlier code, results, and maps](https://github.com/yoshspider/epidemic-responsiveness-optimization/tree/02695ee)
+```bash
+python analysis/stage3.py
+python -m epidemic.paired_tests
+python -m epidemic.state_resolution
+```
+
+Results in `outputs/` were produced with Python 3.12.11, numpy 2.2.6,
+scipy 1.16.2, pandas 2.3.2 and scikit-learn 1.7.2. Stochastic comparisons use
+common random numbers from fixed seeds (`TRIAL_SEED = 1049200`, 16 paired
+draws), so repeated runs of the same arm are bit-identical; the L-BFGS-B solves
+are deterministic given their starts, but the schedule depends on the iteration
+budget, which `analysis/item3_convergence.py` quantifies.
+
+## On the midterm headline
+
+The midterm reported a county predictor beating epidemic-only planning by
+**1.27%** ([results/README.md](results/README.md)). That figure does not
+survive scrutiny and the current record supersedes it three ways: it is not
+reproducible (cold starts give 1.21%-1.82% depending on the optimizer
+configuration), the gain is not distinguishable from a 51-number state lookup
+table once inference is clustered on states, and the responsiveness channel it
+attributes the gain to is an artifact of an undeclared percentile-rank
+transform. `results/` is retained because reproducing and then overturning that
+number is part of the result.
+
+[Midterm archive with earlier code, results, and maps](https://github.com/yoshspider/epidemic-responsiveness-optimization/tree/02695ee)
