@@ -36,6 +36,7 @@ After that the scripts below are independent of each other except where noted.
 | `item1_diagnostic.py` | `item1_mobility_proxy` | Whether the mobility surface is a density proxy (run after `item1_mobility_proxy.py`) | Item 1 |
 | `item2_border_pairs.py` | `item2_border_pairs` | Border-pair natural experiment and the matched-design MDES | Item 2 |
 | `item3_convergence.py` | `item3_convergence` | Whether the action penalty is a solver artifact | Item 3 |
+| `multiplicity.py` | `multiplicity` | Whether the significant cells survive correction for the 94 tests reported | Multiplicity |
 
 ## Shared helpers
 
@@ -73,8 +74,12 @@ their functions as well as running them:
 | `python -m epidemic.state_resolution` | `phase2_state_resolution` | Belief vs action vs model resolution (Phase 2) |
 
 `python -m epidemic.us_case_calibrated_proxy` reproduces the original midterm
-experiment whose headline the later phases re-examine; its writeup is in
+experiment whose headline the later phases re-examine; its result tables are in
 `results/`.
+
+`multiplicity.py` must run LAST. It reads the inference tables the other
+scripts write, so it reflects whatever is currently in `outputs/`; it does not
+re-simulate anything.
 
 ## Runtime
 
@@ -84,4 +89,5 @@ three iteration budgets. Everything else is a few minutes, except
 `item1_mobility_proxy.py` and `item2_border_pairs.py`, which each read 688 MB
 of raw flow files first. Scripts that write results incrementally
 (`stage3.py`, `item1_mobility_proxy.py`, `stage2.py`) leave a usable partial
-directory if interrupted.
+directory if interrupted. `multiplicity.py` takes about a minute: it only
+re-runs sign-flip tests, 22 of them at a million replicates each.

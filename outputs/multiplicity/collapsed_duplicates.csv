@@ -1,0 +1,4 @@
+source,family,label,contrast,difference,p_raw,duplicate_of
+stage3,stage3:action,both_ends_m0,state_action_state_vs_state_mean,-260182.125,9.999000099990002e-05,base_m0
+stage3,stage3:belief_oracle,both_ends_m0,exact_county_scores_vs_state_mean,60215.375,0.0216978302169783,base_m0
+stage3,stage3:belief_obtainable,both_ends_m0,county_predictor_vs_state_mean,-5729.8125,0.7718228177182281,base_m0
