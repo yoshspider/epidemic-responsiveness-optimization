@@ -9,31 +9,15 @@ import pandas as pd
 from scipy import sparse
 from scipy.optimize import brentq
 from scipy.stats import binom, rankdata
-from sklearn.impute import SimpleImputer
-from sklearn.linear_model import Ridge
-from sklearn.model_selection import GroupKFold
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
 
 from .responsiveness_mechanisms import RECOVERY_PROBABILITY, force, objective, optimize
+from .replay_inputs import predict
 
 CALIBRATION = Path("outputs/weekly_case_calibration")
 OUT = Path("outputs/case_calibrated_proxy")
 DOSE = .8
 REFERENCE = .5
 DRAWS = 16
-
-
-def predict(target, features, states):
-    """Predict each state using labeled counties in other states only."""
-    features = features.to_numpy()
-    observed = np.isfinite(target)
-    prediction = np.empty(len(target))
-    for train, test in GroupKFold(5).split(features, groups=states):
-        train = train[observed[train]]
-        model = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), Ridge(alpha=10))
-        prediction[test] = model.fit(features[train], target[train]).predict(features[test])
-    return np.clip(prediction, 0, 1)
 
 
 def simulate(plan, truth, n, s, i, matrices, beta, m, uniforms):

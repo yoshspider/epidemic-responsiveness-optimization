@@ -2,7 +2,7 @@
 import unittest
 import numpy as np
 from scipy import sparse
-from epidemic.responsiveness_mechanisms import checks, objective, allocate
+from epidemic.responsiveness_mechanisms import checks, objective, allocate, optimize
 
 
 class ResponsivenessMechanismTests(unittest.TestCase):
@@ -54,3 +54,32 @@ class ResponsivenessMechanismTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class WarmStartValidationTests(unittest.TestCase):
+    """A bad warm start must fail at the call, not deep inside the objective."""
+
+    def setUp(self):
+        self.n = np.asarray([100., 200.])
+        self.s = np.asarray([90., 180.])
+        self.i = np.asarray([10., 20.])
+        self.matrix = sparse.csr_matrix([[0., 1.], [1., 0.]])
+        self.kwargs = dict(responses=np.asarray([.5, .5]), matrices=[self.matrix],
+                           beta=np.asarray([.1]), mobility=.25,
+                           mechanism="recipient", average=.1, schedule="weekly")
+
+    def _optimize(self, starts):
+        return optimize(self.n, self.s, self.i, starts=starts, iterations=1, **self.kwargs)
+
+    def test_none_start_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "is None"):
+            self._optimize((None,))
+
+    def test_wrong_shape_start_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "expected"):
+            self._optimize((np.zeros((3, 7)),))
+
+    def test_valid_starts_are_accepted(self):
+        for start in (np.full(2, .1), np.full((1, 2), .1)):
+            schedule = self._optimize((start,))[0]
+            self.assertEqual(schedule.shape, (1, 2))
