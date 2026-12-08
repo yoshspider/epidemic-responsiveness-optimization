@@ -106,6 +106,12 @@ tectonic -X compile final-report.tex
 
 The build writes `submission/final-report.pdf`. The source contains its bibliography and reads the figures from the adjacent folder.
 
+## Software package
+
+The standalone software archive (1.50 MB) is distributed separately. It contains the complete Python source and tests, saved study results, a short installation manual, and the final report. Inside the archive, DOC/tests-and-results.md explains how each comparison was run and where to find the output.
+
+After extracting the archive, open `README.txt` and run the setup commands from `SRC` with Python 3.11 or newer. Download the [prepared data ZIP](https://raw.githubusercontent.com/yoshspider/epidemic-responsiveness-optimization/0cf40ad132ac8e4fb0639646e5359b31d1e30ef1/data/replay-inputs.zip) separately and save it as `SRC/data/replay-inputs.zip` without extracting it. The data ZIP is 38.8 MB. The quick demo uses the existing unit tests and replay diagnostics.
+
 ## Reproduce the results
 
 Run from the repository root with Python 3.11 or newer. The final replay reads the prepared bundle directly.
