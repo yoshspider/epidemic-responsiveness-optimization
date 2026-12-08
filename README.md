@@ -46,13 +46,21 @@ The controlled grid crosses four weekly doses with four transmission coefficient
 
 Open `SRC/results/final_study/controlled-state-vs-county.csv` for the infection counts and percentage changes.
 
-## Run the quick demo
+## Software tests and replay diagnostics
 
 ```bash
 python -m unittest discover -s tests -v
 python -m epidemic.final_study --diagnostics-only
 ```
 
-The software tests check calculations such as budget limits and state aggregation. The diagnostics run checks the replay inputs and regenerates the forecast and border results. A successful run reports `simulator_parity` as `passed` in `results/final_study/manifest.json`. Use the full study commands to regenerate the allocation comparisons.
+The nine software tests check implementation details such as meeting each weekly dose budget, validating the optimizer's calculations, and aggregating counties into states. A passing run ends with `OK`.
+
+The diagnostics command checks the simulator and input alignment and reruns the forecast and border analyses. It writes these files under `results/final_study/`:
+
+- `manifest.json` — Records the replay settings and simulator check. `simulator_parity` should read `passed`. The forecast comparison’s overall errors and unadjusted paired sign-test p-value are recorded under `resolution_test`.
+- `state_errors.csv` — Gives the mean absolute daily case-rate error for the statewide and aggregated county SIR forecasts in each of 41 jurisdictions. The forecasts use the same four held-out November weeks. The sign test counts which model has lower error in each jurisdiction.
+- `border_matches.csv and border_tests.csv` — Lists the matched counties and summarizes their proxy gaps. Each comparison subtracts the within-state gap from the across-state gap. The signs of the mean differences across 20 state-disjoint borders are tested, with Holm adjustment across the three proxies.
+
+Run `python -m epidemic.final_study` without `--diagnostics-only` to also regenerate the allocation and held-out prediction tests. The controlled 4×4 grid reports deterministic differences in infection totals. Its cells are sensitivity settings.
 
 To restore the older validation scripts from the tarball, run `tar -xzf validation-scripts.tar.gz` from `SRC`.
