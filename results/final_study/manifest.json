@@ -1,0 +1,119 @@
+{
+  "simulator_parity": "passed",
+  "n_counties": 3133,
+  "n_common": 3118,
+  "common_population_share": 0.9993579069318977,
+  "observed_by_proxy": {
+    "masking": 3133,
+    "covid_nonhesitancy": 3133,
+    "flu_uptake": 3118
+  },
+  "min_proxy": {
+    "masking": 0.34850000000000003,
+    "covid_nonhesitancy": 0.733,
+    "flu_uptake": 0.04
+  },
+  "max_proxy": {
+    "masking": 0.994,
+    "covid_nonhesitancy": 0.9731,
+    "flu_uptake": 0.66
+  },
+  "windows": {
+    "replay": "September 7 through November 29, 2020",
+    "forecast_holdout": "November 2 through November 29, 2020"
+  },
+  "resolution_test": {
+    "mean_county_mae": 20.78480454844299,
+    "mean_state_mae": 20.807517903976198,
+    "median_state_minus_county_mae": 0.04463798488541215,
+    "n_pairs": 41,
+    "wins": 22,
+    "losses": 19,
+    "p": 0.755228657504631
+  },
+  "draws": 16,
+  "iterations": 60,
+  "baseline_response": 0.5,
+  "budget_units": "weekly mean dose per resident",
+  "rate_units": "daily transmission hazard coefficient",
+  "missing_proxy": "neutral 0.5 in all worlds outside the common observed set",
+  "allocation_scenarios": [
+    {
+      "weekly_dose": 0.2,
+      "daily_beta": "calibrated"
+    },
+    {
+      "weekly_dose": 0.2,
+      "daily_beta": "0.2"
+    },
+    {
+      "weekly_dose": 0.2,
+      "daily_beta": "0.4"
+    },
+    {
+      "weekly_dose": 0.2,
+      "daily_beta": "0.6"
+    },
+    {
+      "weekly_dose": 0.2,
+      "daily_beta": "0.8"
+    },
+    {
+      "weekly_dose": 0.4,
+      "daily_beta": "0.2"
+    },
+    {
+      "weekly_dose": 0.4,
+      "daily_beta": "0.4"
+    },
+    {
+      "weekly_dose": 0.4,
+      "daily_beta": "0.6"
+    },
+    {
+      "weekly_dose": 0.4,
+      "daily_beta": "0.8"
+    },
+    {
+      "weekly_dose": 0.6,
+      "daily_beta": "0.2"
+    },
+    {
+      "weekly_dose": 0.6,
+      "daily_beta": "0.4"
+    },
+    {
+      "weekly_dose": 0.6,
+      "daily_beta": "0.6"
+    },
+    {
+      "weekly_dose": 0.6,
+      "daily_beta": "0.8"
+    },
+    {
+      "weekly_dose": 0.8,
+      "daily_beta": "0.2"
+    },
+    {
+      "weekly_dose": 0.8,
+      "daily_beta": "0.4"
+    },
+    {
+      "weekly_dose": 0.8,
+      "daily_beta": "0.6"
+    },
+    {
+      "weekly_dose": 0.8,
+      "daily_beta": "0.8"
+    }
+  ],
+  "high_transmission_start": "At fixed beta 0.6 and 0.8, lift the statewide SIR schedule under the planner's information to the feasible county dose set.",
+  "reported_eligible_cases": 6995303,
+  "modeled_no_added_intervention": 7027919.190899161,
+  "software": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1"
+  }
+}
