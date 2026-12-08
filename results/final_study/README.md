@@ -4,6 +4,14 @@ This study asks whether county-level behavioral information improves how a fixed
 
 [Final report (PDF)](../../submission/final-report.pdf) · [Prepared replay inputs](../../data/replay-inputs.zip) · [Midpoint replay archive](../README.md)
 
+## Reported cases and weekly proxy trajectories
+
+![Reported cases, the modeled no-added-intervention replay, and modeled infections for all three proxy planners](figures/reported-cases.png)
+
+Gray bars are NYT-reported cases on eligible county-days. The dashed line is the calibrated model with no added intervention, evaluated across all modeled counties. The three colored lines show mean modeled weekly infections from 16 matched seeds at **weekly dose 0.2**, using the demographic planner in each proxy experiment. All three use the same weekly transmission rates, mobility, starting epidemic, and dose budget. Each experiment uses its own proxy ranks as the simulator's assumed responsiveness. The colored lines describe simulated intervention scenarios. The reported bars give historical context, and each proxy's allocation effect is measured against its own epidemic-only planner in the table below.
+
+[Weekly data behind the chart](weekly_proxy_infections.csv) · [Reported case and calibration table](reported_cases.csv)
+
 ## Final replay results
 
 At calibrated transmission and weekly dose 0.2, the demographic planner reduced modeled infections by **1.17% to 1.88%** relative to epidemic-only planning. Exact simulator scores yielded reductions of **4.66% to 6.19%**. Demographic predictions recovered about **25% to 32%** of the exact-score gain in these settings.
@@ -26,9 +34,17 @@ We crossed weekly doses of 0.2, 0.4, 0.6, and 0.8 with fixed daily transmission 
 
 ### County versus state resolution
 
-Statewide forecasting and county forecasting aggregated to states had mean absolute errors of **20.81 and 20.78 cases per 100,000 people per day**, respectively. The test used 41 jurisdictions over four November holdout weeks. The county model had lower error in 22 and the statewide model in 19 (p = 0.755).
+The two panels answer different questions. Forecasting compares **how finely the model represents transmission**. Allocation compares **how finely a planner can assign distinct doses**.
 
-In the separate allocation comparison, the statewide planner sets one dose per resident within each state. The county planner can vary doses within states. Both schedules are evaluated in the same county simulator with July masking as the assumed response. At calibrated transmission and dose 0.2, county planning produced **8.97% fewer modeled infections**, about **222,710 fewer** on average (adjusted p = 0.00519). County planning improved outcomes in 13 of the 16 fixed-rate settings. [Forecast and allocation figure](figures/state-resolution.png)
+![Held-out forecast differences and county-planning results by budget and transmission](figures/state-resolution.png)
+
+**Left panel — held-out forecast accuracy.** We fit the transmission specification using the first eight weeks. For each of the four weeks from November 2 to November 29, we reinitialize both models from the preceding reports and forecast seven days. One model simulates each county and sums the predicted cases by state. The other pools county populations and mobility into one SIR unit per state. Both are scored against the same reported cases. A state-day must cover at least 95% of that state's modeled population, and a jurisdiction must qualify on all 28 days to enter the chart.
+
+For each jurisdiction we average its absolute daily prediction errors in cases per 100,000 people. Each dot shows **statewide SIR error minus aggregated county SIR error**. A dot to the right of zero means county SIR forecast the state's total more closely. A dot to the left means statewide SIR did better. The vertical ordering ranks the 41 differences. Errors averaged 20.81 for statewide SIR and 20.78 for county SIR. The county model had lower error in 22 jurisdictions, and the statewide model in 19 (paired sign-test p = 0.755). This comparison found little evidence of a consistent forecasting advantage at the state-total scale.
+
+**Right panel — allocation.** The state planner selects one per-resident dose for each state each week, so all its counties receive the same dose per person. The county planner can choose different doses for counties in the same state. They share the national budget and use demographic estimates of the masking proxy. The state planner works with state-level averages of those estimates. Both schedules are evaluated in the same county simulator. Each cell shows **100 × (state plan infections − county plan infections) / state plan infections** for that budget and transmission setting. Positive values favor county planning. Under calibrated transmission and dose 0.2, county planning produced **8.97% fewer modeled infections**, about **222,710 fewer** on average (adjusted p = 0.00519). County planning improved outcomes in 13 of the 16 fixed-rate settings.
+
+[Jurisdiction-level forecast errors](state_errors.csv) · [Paired allocation tests](allocation_tests.csv)
 
 ### Matched state borders
 
@@ -40,7 +56,13 @@ We matched 89 county triples across 20 state borders with no state appearing in 
 | COVID-19 vaccine non-hesitancy | 5.19 | 0.00 | 18/20 | 0.00121 |
 | Medicare flu vaccine uptake | 6.00 | 4.00 | 14/20 | 0.231 |
 
-HHS estimates incorporate state of residence and use Census microdata areas that can assign the same value to several counties. The result is consistent with state-level structure in the measure. The border design cannot isolate an effect of policy. The test uses mean excess gaps by border, so its direction can differ from a subtraction of the two displayed medians. [Matched border figure](figures/border-matches.png)
+![Comparison of proxy gaps across state lines and within states](figures/border-matches.png)
+
+Both gaps use the same anchor county and the same raw proxy. The **across-state gap** is the absolute difference between the anchor and its neighbor across the state line. The **within-state gap** is the absolute difference between the anchor and its matched neighbor in the same state. We express the gaps in percentage points. For example, in the first masking triple in the data, the anchor scored 75.75%, the across-state neighbor 80.40%, and the same-state neighbor 69.05%. The gaps are 4.65 and 6.70 percentage points. Subtracting the within-state gap from the across-state gap gives **-2.05 percentage points** for that triple, meaning the same-state pair was farther apart.
+
+The **left panel** shows the median across-state gap and the median within-state gap, each calculated over all 89 triples. For the **right panel**, we first subtract the two gaps for each triple, then average those differences within each of the 20 borders. The bar is the median of those 20 border means. The two-sided sign test counts borders with positive and negative means, and Holm-adjusts across the three proxies. The right-panel bar can therefore differ from the difference between the left-panel bars. For masking, the across-state median is 3.80 and the within-state median is 4.15 percentage points, while the median of the border-level mean differences is +1.05.
+
+HHS estimates incorporate state of residence and use Census microdata areas that can assign the same value to several counties. The result is consistent with state-level structure in the measure. The border design cannot isolate an effect of policy. [Matched triples](border_matches.csv) · [Border-level test summary](border_tests.csv)
 
 ## Additional validation on this branch
 
@@ -113,6 +135,7 @@ Every test is an exact two-sided sign test. Count positive and negative differen
 | --- | --- |
 | [County inputs](county_inputs.csv) | One row per county. Proxy fractions and assumed response ranks are separate columns. |
 | [Reported cases](reported_cases.csv) | One row per replay week. Eligible reported cases and fitted totals are listed separately from the whole-network modeled total. |
+| [Weekly proxy trajectories](weekly_proxy_infections.csv) | The reported and fitted weekly counts plus one modeled mean for each demographic proxy planner at calibrated transmission and weekly dose 0.2. |
 | [Allocation trials](allocation_trials.csv) | One row per budget, transmission setting, proxy, planner, and seed. There are 2,720 rows. |
 | [Infection totals](infection_totals.csv) | One row per setting, proxy, and planner with mean, standard deviation, minimum, and maximum across 16 seeds. |
 | [Allocation tests](allocation_tests.csv) | 170 paired contrasts. `fewer_pct` is the mean difference divided by the comparator mean and multiplied by 100. Positive favors the tested planner. |
@@ -132,7 +155,12 @@ python -m epidemic.final_study --diagnostics-only
 python -m epidemic.final_study
 ```
 
-The diagnostics produce the case, county, border, and forecast tables. The full run additionally optimizes schedules, evaluates paired simulations, and writes the complete allocation tables to `results/final_study/`. The published study used 60 optimizer iterations and 16 draws per configuration.
+The diagnostics produce the case, county, border, and forecast tables. The full run additionally optimizes schedules, evaluates paired simulations, and writes the complete allocation tables to `results/final_study/`. The published study used 60 optimizer iterations and 16 draws per configuration. To reproduce the reported-cases figure with the three proxy lines, install Matplotlib and run the chart script from the repository root.
+
+```bash
+python -m pip install matplotlib
+python analysis/weekly_proxy_replay.py
+```
 
 To rebuild the portable dataset from the public sources and separately reproduce the original midpoint masking benchmark:
 

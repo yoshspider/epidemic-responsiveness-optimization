@@ -286,7 +286,9 @@ def border_check(proxies, features, common, adjacency):
     result.to_csv(OUT / "border_tests.csv", index=False)
 
 
-def paired_trials(plans, truth, n, s0, i0, matrices, beta, mobility, uniforms):
+def paired_trials(
+    plans, truth, n, s0, i0, matrices, beta, mobility, uniforms, *, weekly_counts=None
+):
     """Common inverse-CDF binomial draws across same-seed alternatives."""
     names = list(plans)
     draws = uniforms.shape[1]
@@ -306,6 +308,8 @@ def paired_trials(plans, truth, n, s0, i0, matrices, beta, mobility, uniforms):
         recovered = binom.ppf(uniforms[day, :, 1].T[:, None, :], i, RECOVERY_PROBABILITY).astype(
             np.int64
         )
+        if weekly_counts is not None:
+            weekly_counts[week] += new.sum(axis=0)
         s -= new
         i += new - recovered
     if np.any(s < 0) or np.any(i < 0):
