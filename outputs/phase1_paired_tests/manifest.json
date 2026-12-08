@@ -1,0 +1,32 @@
+{
+  "counties": 3133,
+  "weekly_dose": 0.10712465128295336,
+  "target_baseline": 3500000,
+  "paired_draws": 16,
+  "scramble_seeds": [
+    2020000,
+    2020001,
+    2020002,
+    2020003,
+    2020004,
+    2020005,
+    2020006,
+    2020007,
+    2020008,
+    2020009,
+    2020010,
+    2020011,
+    2020012,
+    2020013,
+    2020014,
+    2020015,
+    2020016,
+    2020017,
+    2020018,
+    2020019
+  ],
+  "scramble_alignment": 0.0,
+  "bootstrap_replicates": 10000,
+  "wild_cluster_units": "states",
+  "calibration_overlap": true
+}

@@ -1,0 +1,13 @@
+{
+  "counties": 3133,
+  "states": 51,
+  "weekly_dose": 0.10712465128295336,
+  "target_baseline": 3500000.0,
+  "iterations": 60,
+  "starts": "cold",
+  "paired_draws": 16,
+  "oracle_gap": 197618.75,
+  "beta_drift_max": 0.013183605876835536,
+  "mobility_share": 0.4314033516697564,
+  "aggregation": "diag(1/n_state) @ (A @ diag(n_county)) @ M @ A.T"
+}

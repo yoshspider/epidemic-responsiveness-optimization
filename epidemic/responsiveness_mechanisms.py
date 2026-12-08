@@ -109,6 +109,15 @@ def optimize(n, s, i, responses, matrices, beta, mobility, mechanism,
              average, starts=(), iterations=50, schedule='static'):
     weeks = len(matrices)
     shape = (weeks, len(n)) if schedule == 'weekly' else (len(n),)
+    for position, candidate in enumerate(starts):
+        # Without this, a None or wrongly shaped warm start fails much later
+        # inside the objective with an unreadable broadcasting TypeError.
+        if candidate is None:
+            raise ValueError(f'warm start {position} is None; pass an array or omit it')
+        if np.asarray(candidate).shape not in (shape, (len(n),)):
+            raise ValueError(
+                f'warm start {position} has shape {np.asarray(candidate).shape}, '
+                f'expected {shape} or {(len(n),)}')
     candidates = [np.full(shape, average)] + [np.tile(candidate, (weeks, 1)) if schedule ==
                                               'weekly' and np.asarray(candidate).ndim == 1 else candidate for candidate in starts]
     best_start = min(

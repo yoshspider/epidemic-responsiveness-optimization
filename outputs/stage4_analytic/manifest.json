@@ -1,0 +1,37 @@
+{
+  "configs": [
+    {
+      "name": "production",
+      "mobility": 0.4314,
+      "peak_r0": null
+    },
+    {
+      "name": "mid",
+      "mobility": 0.15,
+      "peak_r0": null
+    },
+    {
+      "name": "zero_coupling",
+      "mobility": 0.0,
+      "peak_r0": null
+    },
+    {
+      "name": "hot_production",
+      "mobility": 0.4314,
+      "peak_r0": 2.0
+    },
+    {
+      "name": "hot_zero",
+      "mobility": 0.0,
+      "peak_r0": 2.0
+    }
+  ],
+  "dose": 0.10712465128295336,
+  "iterations": 60,
+  "belief": "flat at REFERENCE",
+  "bootstrap_replicates": 2000,
+  "weeks": 12,
+  "counties": 3133,
+  "states": 51,
+  "note": "targets evaluated on the zero-dose trajectory; NGM eigen-analysis is degenerate at m=0 by construction and reported as n/a"
+}

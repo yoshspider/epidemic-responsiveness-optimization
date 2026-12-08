@@ -1,0 +1,57 @@
+{
+  "cells": [
+    "base_m0",
+    "both_ends_m0",
+    "both_ends_m0.4314",
+    "base_m0.4314",
+    "r0_peak_2.0_m0",
+    "r0_peak_1.5_m0",
+    "ascertainment_5x_m0",
+    "raw_fraction_m0",
+    "corner_both_ends_r0_2.0_asc5_m0",
+    "logit_m0",
+    "ascertainment_3x_m0",
+    "corner_both_ends_r0_1.5_raw_asc3_m0.4314"
+  ],
+  "base": {
+    "mobility": 0.0,
+    "mechanism": "recipient",
+    "transform": "rank",
+    "ascertainment": 1.0,
+    "r0_peak": null
+  },
+  "dose": 0.10712465128295336,
+  "iterations": 60,
+  "paired_draws": 16,
+  "starts": "cold",
+  "action_holds_everywhere": false,
+  "ratio_action_over_oracle": [
+    4.320858667740589,
+    4.320858667740589,
+    3.1058157540002904,
+    2.3214622429738707,
+    0.5659203245504416,
+    3.5813193985047977,
+    3.099551904967765,
+    902.9212846347607,
+    2.4078375204996267,
+    17.03027396290528,
+    3.319557932791408,
+    191.38115866258372
+  ],
+  "ratio_action_over_obtainable": [
+    45.408488497660265,
+    45.408488497660265,
+    141.80769553717622,
+    53.157318502374736,
+    9.145547079798142,
+    23.100836504518043,
+    24.226505181567898,
+    869.3445836701698,
+    1.5521293194648622,
+    46.083932761840906,
+    18.31084565985428,
+    671.3717903930132
+  ],
+  "note": "dose fixed across cells; beta refit per mobility share then rescaled for regime; logit surface min-max rescaled to stay non-negative"
+}

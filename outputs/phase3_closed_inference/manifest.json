@@ -1,0 +1,12 @@
+{
+  "margins": [
+    17500.0,
+    35000.0,
+    197619.0
+  ],
+  "bootstrap_replicates": 2000,
+  "clusters": 51,
+  "cluster_unit": "state",
+  "weighting": "county population",
+  "note": "equivalence bounds are the smallest margin at which TOST rejects"
+}

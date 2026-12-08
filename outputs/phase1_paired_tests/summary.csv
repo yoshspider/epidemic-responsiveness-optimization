@@ -1,0 +1,5 @@
+policy,mean_infections,fewer_than_epidemic_only_pct
+county_predictor,3448748.6875,1.4547907250242353
+epidemic_only,3499661.4375,0.0
+exact_county_scores,3324269.0,5.011697292218431
+state_mean,3456737.6875,1.226511500228511

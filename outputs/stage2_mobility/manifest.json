@@ -1,0 +1,34 @@
+{
+  "grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+  ],
+  "arms_at": [
+    0.0,
+    0.15,
+    0.248,
+    0.4314
+  ],
+  "dose": 0.10712465128295336,
+  "joint_m_hat": 0.24813663623410598,
+  "joint_ci": [
+    0.2121032023841868,
+    0.28980900041568003
+  ],
+  "interval_includes_zero": false,
+  "bootstrap_replicates": 200,
+  "holdout_min_share": 0.25,
+  "action_result_holds_everywhere": true,
+  "note": "beta refit per share; dose fixed; each share vs its own baseline"
+}

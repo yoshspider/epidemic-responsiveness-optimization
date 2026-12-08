@@ -1,0 +1,380 @@
+[
+ {
+  "test": "paired_t",
+  "statistic": 60.17614179897864,
+  "p_value": 2.6503805930265e-19,
+  "mean_difference": 57882.8125,
+  "sd_difference": 3847.55890089201,
+  "draws": 16,
+  "degrees_of_freedom": 15,
+  "ci_low": 55832.59308229525,
+  "ci_high": 59933.03191770475,
+  "assumption": "mean of the paired difference is approximately normal",
+  "contrast": "state_mean_vs_epidemic_only"
+ },
+ {
+  "test": "wilcoxon",
+  "statistic": 0.0,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "assumption": "difference distribution is symmetric about its center",
+  "contrast": "state_mean_vs_epidemic_only"
+ },
+ {
+  "test": "sign",
+  "statistic": 16,
+  "trials": 16,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "ties": 0,
+  "assumption": "each draw equally likely to favor either arm",
+  "contrast": "state_mean_vs_epidemic_only"
+ },
+ {
+  "test": "sign_flip",
+  "p_value": 3.0517578125e-05,
+  "mean_difference": 57882.8125,
+  "draws": 16,
+  "enumerations": 65536,
+  "exact": true,
+  "assumption": "sharp null of no effect on any realization (design-based)",
+  "contrast": "state_mean_vs_epidemic_only"
+ },
+ {
+  "test": "mdes",
+  "alpha": 0.05,
+  "power": 0.8,
+  "draws": 16,
+  "sd_difference": 3847.55890089201,
+  "detectable_difference": 2883.4515569470495,
+  "observed_difference": 57882.8125,
+  "draws_for_observed_effect": 1.0,
+  "assumption": "observed paired SD estimates the design's noise",
+  "contrast": "state_mean_vs_epidemic_only"
+ },
+ {
+  "test": "state_sign_flip_randomization",
+  "p_value": 0.17968203179682032,
+  "replicates": 10000,
+  "mean_difference": 1134.9571078431372,
+  "clusters": 51,
+  "assumption": "cluster-level Rademacher weights exchange sign",
+  "contrast": "state_mean_vs_epidemic_only",
+  "total_difference": 57882.8125
+ },
+ {
+  "test": "paired_t",
+  "statistic": 69.5119255644003,
+  "p_value": 3.068697408197281e-20,
+  "mean_difference": 63371.8125,
+  "sd_difference": 3646.6728254442205,
+  "draws": 16,
+  "degrees_of_freedom": 15,
+  "ci_low": 61428.63771585085,
+  "ci_high": 65314.98728414915,
+  "assumption": "mean of the paired difference is approximately normal",
+  "contrast": "county_predictor_vs_epidemic_only"
+ },
+ {
+  "test": "wilcoxon",
+  "statistic": 0.0,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "assumption": "difference distribution is symmetric about its center",
+  "contrast": "county_predictor_vs_epidemic_only"
+ },
+ {
+  "test": "sign",
+  "statistic": 16,
+  "trials": 16,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "ties": 0,
+  "assumption": "each draw equally likely to favor either arm",
+  "contrast": "county_predictor_vs_epidemic_only"
+ },
+ {
+  "test": "sign_flip",
+  "p_value": 3.0517578125e-05,
+  "mean_difference": 63371.8125,
+  "draws": 16,
+  "enumerations": 65536,
+  "exact": true,
+  "assumption": "sharp null of no effect on any realization (design-based)",
+  "contrast": "county_predictor_vs_epidemic_only"
+ },
+ {
+  "test": "mdes",
+  "alpha": 0.05,
+  "power": 0.8,
+  "draws": 16,
+  "sd_difference": 3646.6728254442205,
+  "detectable_difference": 2732.9027851310757,
+  "observed_difference": 63371.8125,
+  "draws_for_observed_effect": 1.0,
+  "assumption": "observed paired SD estimates the design's noise",
+  "contrast": "county_predictor_vs_epidemic_only"
+ },
+ {
+  "test": "state_sign_flip_randomization",
+  "p_value": 0.0685931406859314,
+  "replicates": 10000,
+  "mean_difference": 1242.5845588235295,
+  "clusters": 51,
+  "assumption": "cluster-level Rademacher weights exchange sign",
+  "contrast": "county_predictor_vs_epidemic_only",
+  "total_difference": 63371.8125
+ },
+ {
+  "test": "paired_t",
+  "statistic": 204.39486814650851,
+  "p_value": 2.945748416988984e-27,
+  "mean_difference": 197618.75,
+  "sd_difference": 3867.39161882183,
+  "draws": 16,
+  "degrees_of_freedom": 15,
+  "ci_low": 195557.96247289056,
+  "ci_high": 199679.53752710944,
+  "assumption": "mean of the paired difference is approximately normal",
+  "contrast": "exact_county_scores_vs_epidemic_only"
+ },
+ {
+  "test": "wilcoxon",
+  "statistic": 0.0,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "assumption": "difference distribution is symmetric about its center",
+  "contrast": "exact_county_scores_vs_epidemic_only"
+ },
+ {
+  "test": "sign",
+  "statistic": 16,
+  "trials": 16,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "ties": 0,
+  "assumption": "each draw equally likely to favor either arm",
+  "contrast": "exact_county_scores_vs_epidemic_only"
+ },
+ {
+  "test": "sign_flip",
+  "p_value": 3.0517578125e-05,
+  "mean_difference": 197618.75,
+  "draws": 16,
+  "enumerations": 65536,
+  "exact": true,
+  "assumption": "sharp null of no effect on any realization (design-based)",
+  "contrast": "exact_county_scores_vs_epidemic_only"
+ },
+ {
+  "test": "mdes",
+  "alpha": 0.05,
+  "power": 0.8,
+  "draws": 16,
+  "sd_difference": 3867.39161882183,
+  "detectable_difference": 2898.3146644046046,
+  "observed_difference": 197618.75,
+  "draws_for_observed_effect": 1.0,
+  "assumption": "observed paired SD estimates the design's noise",
+  "contrast": "exact_county_scores_vs_epidemic_only"
+ },
+ {
+  "test": "state_sign_flip_randomization",
+  "p_value": 9.999000099990002e-05,
+  "replicates": 10000,
+  "mean_difference": 3874.877450980392,
+  "clusters": 51,
+  "assumption": "cluster-level Rademacher weights exchange sign",
+  "contrast": "exact_county_scores_vs_epidemic_only",
+  "total_difference": 197618.75
+ },
+ {
+  "test": "paired_t",
+  "statistic": 8.548393577803314,
+  "p_value": 3.77033549210585e-07,
+  "mean_difference": 5489.0,
+  "sd_difference": 2568.435788568599,
+  "draws": 16,
+  "degrees_of_freedom": 15,
+  "ci_low": 4120.377176414289,
+  "ci_high": 6857.622823585711,
+  "assumption": "mean of the paired difference is approximately normal",
+  "contrast": "county_predictor_vs_state_mean"
+ },
+ {
+  "test": "wilcoxon",
+  "statistic": 0.0,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "assumption": "difference distribution is symmetric about its center",
+  "contrast": "county_predictor_vs_state_mean"
+ },
+ {
+  "test": "sign",
+  "statistic": 16,
+  "trials": 16,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "ties": 0,
+  "assumption": "each draw equally likely to favor either arm",
+  "contrast": "county_predictor_vs_state_mean"
+ },
+ {
+  "test": "sign_flip",
+  "p_value": 3.0517578125e-05,
+  "mean_difference": 5489.0,
+  "draws": 16,
+  "enumerations": 65536,
+  "exact": true,
+  "assumption": "sharp null of no effect on any realization (design-based)",
+  "contrast": "county_predictor_vs_state_mean"
+ },
+ {
+  "test": "mdes",
+  "alpha": 0.05,
+  "power": 0.8,
+  "draws": 16,
+  "sd_difference": 2568.435788568599,
+  "detectable_difference": 1924.8464712911004,
+  "observed_difference": 5489.0,
+  "draws_for_observed_effect": 2.0,
+  "assumption": "observed paired SD estimates the design's noise",
+  "contrast": "county_predictor_vs_state_mean"
+ },
+ {
+  "test": "state_sign_flip_randomization",
+  "p_value": 0.8142185781421858,
+  "replicates": 10000,
+  "mean_difference": 107.62745098039215,
+  "clusters": 51,
+  "assumption": "cluster-level Rademacher weights exchange sign",
+  "contrast": "county_predictor_vs_state_mean",
+  "total_difference": 5489.0
+ },
+ {
+  "test": "paired_t",
+  "statistic": 124.55585553070055,
+  "p_value": 4.942209419565935e-24,
+  "mean_difference": 134246.9375,
+  "sd_difference": 4311.2204377067055,
+  "draws": 16,
+  "degrees_of_freedom": 15,
+  "ci_low": 131949.650289311,
+  "ci_high": 136544.224710689,
+  "assumption": "mean of the paired difference is approximately normal",
+  "contrast": "exact_county_scores_vs_county_predictor"
+ },
+ {
+  "test": "wilcoxon",
+  "statistic": 0.0,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "assumption": "difference distribution is symmetric about its center",
+  "contrast": "exact_county_scores_vs_county_predictor"
+ },
+ {
+  "test": "sign",
+  "statistic": 16,
+  "trials": 16,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "ties": 0,
+  "assumption": "each draw equally likely to favor either arm",
+  "contrast": "exact_county_scores_vs_county_predictor"
+ },
+ {
+  "test": "sign_flip",
+  "p_value": 3.0517578125e-05,
+  "mean_difference": 134246.9375,
+  "draws": 16,
+  "enumerations": 65536,
+  "exact": true,
+  "assumption": "sharp null of no effect on any realization (design-based)",
+  "contrast": "exact_county_scores_vs_county_predictor"
+ },
+ {
+  "test": "mdes",
+  "alpha": 0.05,
+  "power": 0.8,
+  "draws": 16,
+  "sd_difference": 4311.2204377067055,
+  "detectable_difference": 3230.9304688136986,
+  "observed_difference": 134246.9375,
+  "draws_for_observed_effect": 1.0,
+  "assumption": "observed paired SD estimates the design's noise",
+  "contrast": "exact_county_scores_vs_county_predictor"
+ },
+ {
+  "test": "state_sign_flip_randomization",
+  "p_value": 9.999000099990002e-05,
+  "replicates": 10000,
+  "mean_difference": 2632.2928921568628,
+  "clusters": 51,
+  "assumption": "cluster-level Rademacher weights exchange sign",
+  "contrast": "exact_county_scores_vs_county_predictor",
+  "total_difference": 134246.9375
+ },
+ {
+  "test": "paired_t",
+  "statistic": 133.0422062406861,
+  "p_value": 1.840380182961621e-24,
+  "mean_difference": 139735.9375,
+  "sd_difference": 4201.251360705919,
+  "draws": 16,
+  "degrees_of_freedom": 15,
+  "ci_low": 137497.2486741107,
+  "ci_high": 141974.6263258893,
+  "assumption": "mean of the paired difference is approximately normal",
+  "contrast": "exact_county_scores_vs_state_mean"
+ },
+ {
+  "test": "wilcoxon",
+  "statistic": 0.0,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "assumption": "difference distribution is symmetric about its center",
+  "contrast": "exact_county_scores_vs_state_mean"
+ },
+ {
+  "test": "sign",
+  "statistic": 16,
+  "trials": 16,
+  "p_value": 3.0517578125e-05,
+  "draws": 16,
+  "ties": 0,
+  "assumption": "each draw equally likely to favor either arm",
+  "contrast": "exact_county_scores_vs_state_mean"
+ },
+ {
+  "test": "sign_flip",
+  "p_value": 3.0517578125e-05,
+  "mean_difference": 139735.9375,
+  "draws": 16,
+  "enumerations": 65536,
+  "exact": true,
+  "assumption": "sharp null of no effect on any realization (design-based)",
+  "contrast": "exact_county_scores_vs_state_mean"
+ },
+ {
+  "test": "mdes",
+  "alpha": 0.05,
+  "power": 0.8,
+  "draws": 16,
+  "sd_difference": 4201.251360705919,
+  "detectable_difference": 3148.5170439742674,
+  "observed_difference": 139735.9375,
+  "draws_for_observed_effect": 1.0,
+  "assumption": "observed paired SD estimates the design's noise",
+  "contrast": "exact_county_scores_vs_state_mean"
+ },
+ {
+  "test": "state_sign_flip_randomization",
+  "p_value": 9.999000099990002e-05,
+  "replicates": 10000,
+  "mean_difference": 2739.920343137255,
+  "clusters": 51,
+  "assumption": "cluster-level Rademacher weights exchange sign",
+  "contrast": "exact_county_scores_vs_state_mean",
+  "total_difference": 139735.9375
+ }
+]

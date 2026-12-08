@@ -1,0 +1,25 @@
+{
+  "cutoffs_km": [
+    50.0,
+    100.0
+  ],
+  "replicates": 4000,
+  "outcomes": [
+    "theta_production",
+    "theta_no_coupling",
+    "log_cori_r"
+  ],
+  "proxies": [
+    "masking_raw",
+    "masking_rank",
+    "stay_share",
+    "neg_travel"
+  ],
+  "benchmark_hazard": 0.10158632240726928,
+  "specifications": 24,
+  "significant_expected_direction": 3,
+  "significant_wrong_direction": 3,
+  "mdes_exceeds_benchmark": 6,
+  "median_mdes_implied_pct": 7.737371481938672,
+  "note": "through-the-origin paired slopes, states-pairs resampled as clusters; identifies a level, not the slope (Amendment 1)"
+}

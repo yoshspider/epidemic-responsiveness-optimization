@@ -1,0 +1,4 @@
+{
+  "{\"counties\": 3133, \"dose_ceiling\": 0.8, \"iterations\": 60, \"reference\": 0.5, \"target\": 3500000, \"xtol\": 0.0005}": 0.10712465128295336,
+  "{\"counties\": 3133, \"dose_ceiling\": 0.8, \"iterations\": 60, \"reference\": 0.5, \"target\": 3500000.0, \"xtol\": 0.0005}": 0.10712465128295336
+}

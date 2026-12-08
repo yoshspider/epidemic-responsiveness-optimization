@@ -1,0 +1,35 @@
+{
+  "levels": [
+    60,
+    180,
+    540
+  ],
+  "shares": [
+    0.0,
+    0.4314
+  ],
+  "dose": 0.10712465128295336,
+  "paired_draws": 16,
+  "mechanism": "recipient",
+  "belief": "state mean of the rank surface",
+  "matched_budgets": true,
+  "verdicts": {
+    "0.0": {
+      "penalty_60": -260182.125,
+      "penalty_final": -268267.4375,
+      "widened": true,
+      "ratio": 1.031075587917502,
+      "kkt_60": 0.5751607456593487,
+      "kkt_final": 0.5220519345210216
+    },
+    "0.4314": {
+      "penalty_60": -323176.5625,
+      "penalty_final": -331128.5625,
+      "widened": true,
+      "ratio": 1.0246057447312567,
+      "kkt_60": 0.40007936502354785,
+      "kkt_final": 0.38455431693677505
+    }
+  },
+  "note": "both arms re-solved at every iteration level so the comparison is not biased by unequal optimization effort"
+}
