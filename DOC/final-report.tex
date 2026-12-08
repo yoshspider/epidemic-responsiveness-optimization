@@ -16,7 +16,7 @@
 \affiliation{\institution{Georgia Institute of Technology}\city{Atlanta}\country{United States}}
 \renewcommand{\shortauthors}{Agrawal and Ainchwar}
 \begin{abstract}
-Public health agencies must decide how to distribute limited intervention resources across counties with different infection rates and responses to intervention. We use a county-level metapopulation SIR model to compare allocation plans over 12 weeks of the COVID-19 outbreak, from September 7 through November 29, 2020. We compare planners that assume a common response, predict county responses from demographic data, or receive the exact scores used by the simulator. We test three proxies for responsiveness, July masking, COVID-19 vaccine non-hesitancy, and pre-pandemic Medicare flu vaccination uptake. At calibrated transmission rates and a weekly dose of 0.2, demographic predictions reduced modeled infections by 1.17--1.88\% and exact scores by 4.66--6.19\% relative to epidemic-only planning. The full budget and transmission grid showed that the size and direction of the prediction gains depend on the proxy and setting. State-level forecast errors were similar at both geographic resolutions. In a controlled masking experiment, the county plan reduced modeled infections in all 16 budget and transmission settings, with reductions of 13.71--16.23\% at a daily transmission coefficient of 0.2. The strongest matched-border difference occurred in the HHS proxy, whose construction incorporates state of residence. The results quantify the value of behavioral information under a specified intervention model.
+Public health agencies must decide how to distribute limited intervention resources across counties with different infection rates and responses to intervention. We use a county-level metapopulation SIR model to compare allocation plans over 12 weeks of the COVID-19 outbreak, from September 7 through November 29, 2020. We compare planners that assume a common response, predict county responses from demographic data, or receive the exact scores used by the simulator. We test three proxies for responsiveness: July masking rates, COVID-19 vaccine non-hesitancy, and pre-pandemic Medicare flu vaccination uptake. At calibrated transmission rates and a weekly dose of 0.2, demographic predictions reduced modeled infections by 1.17--1.88\% and exact scores by 4.66--6.19\% relative to epidemic-only planning. The full budget and transmission grid showed that the size and direction of the prediction gains depend on the proxy and setting. State-level forecast errors were similar at both geographic resolutions. In a controlled masking experiment, the county plan reduced modeled infections in all 16 budget and transmission settings, with reductions of 13.71--16.23\% at a daily transmission coefficient of 0.2. The strongest matched-border difference occurred in the HHS proxy, whose construction incorporates state of residence. The results quantify the value of behavioral information under a specified intervention model.
 \end{abstract}
 \keywords{metapopulation SIR, epidemic resource allocation, behavioral proxies, COVID-19}
 \begin{document}
@@ -32,7 +32,7 @@ We use a calibrated replay of the fall 2020 COVID-19 wave to estimate the value 
 \section{Problem definition}
 We model COVID-19 transmission across U.S. counties over 12 weeks, from September 7 through November 29, 2020. Each county has a susceptible, infectious, and recovered population. Infections and recoveries update daily, while mobility and resource allocations change weekly. At the start of the simulation, recent reported cases are used to initialize the infectious population in each county.
 
-The goal is to allocate a fixed weekly budget across counties to minimize the total number of new infections over the 84 days. Let \(N_i\) be the county population, \(a_i(t)\) the resources assigned to county \(i\) in its current weekly allocation, and \(p_i(t)\) its responsiveness score. The dose in a county is the amount of intervention effort allocated per resident, \(d_i(t)=a_i(t)/N_i\). For weekly mean dose \(B\), the constraint is
+The goal is to allocate a fixed weekly budget across counties to minimize the total number of new infections over the 12 weeks. Let \(N_i\) be the county population, \(a_i(t)\) the resources assigned to county \(i\) in its current weekly allocation, and \(p_i(t)\) its responsiveness score. The dose in a county is the amount of intervention effort allocated per resident, \(d_i(t)=a_i(t)/N_i\). For weekly mean dose \(B\), the constraint is
 \begin{equation}
 0\le d_i(t)\le 8,\qquad \sum_i a_i(t)=B\sum_i N_i.
 \end{equation}
@@ -40,22 +40,86 @@ The allocation is constant within each week. The model assigns each county a fix
 
 The comparison varies the responsiveness information available when the schedule is planned. The epidemic-only planner uses the same responsiveness value of 0.5 for every county. It can still allocate different amounts based on the epidemic and mobility network. The county predictor estimates responsiveness from county population, density, and socioeconomic characteristics. The exact-score planner receives the same county scores that the simulator uses to determine how the intervention affects transmission. All three plans are evaluated using the same county responsiveness scores, starting conditions, weekly mobility, and transmission rates.
 
-\section{Related work}
-\paragraph{Metapopulation epidemic models.}
-Pei, Kandula, and Shaman used reported cases and mobility to examine how intervention timing affected COVID-19 transmission across U.S. counties \cite{pei}. Chang et al.\ linked fine-grained mobility with an epidemic model to evaluate reopening across metropolitan areas \cite{chang}. Both studies show how movement can connect local intervention decisions to outcomes elsewhere. Our replay uses county-to-county movement to study how a common national budget is divided when county responses differ.
+\section{Related Work}
 
-\paragraph{Allocation of limited resources.}
-Preciado et al.\ formulated preventive and corrective resource allocation on networks under budget constraints \cite{preciado}. Rowthorn, Laxminarayan, and Gilligan studied how population coupling and resource constraints affect treatment allocations in metapopulations \cite{rowthorn}. Their findings motivate separating the epidemic dynamics from the information available to the planner. Our comparison keeps the optimizer and budget fixed while changing only the information it receives about intervention response.
+\subsection{Metapopulation models for COVID-19}
 
-\paragraph{Behavioral measurement.}
-The U.S. COVID-19 Trends and Impact Survey monitored reported protective behavior, vaccination, and risk perceptions \cite{ctis}. Lin et al.\ used geotagged mask images to study mask wearing and found differences associated with mandates \cite{lin}. That result motivates checking whether behavior proxies change across state borders. We use survey responses and pre-pandemic uptake to compare allocation under different plausible response surfaces. These measures represent different populations and behaviors, so agreement is an empirical question.
+Pei et al.~\cite{pei2020} use a metapopulation model
+connecting 3,142 U.S. counties through commuting networks,
+estimating that interventions implemented one week earlier
+could have prevented approximately 600,000 COVID-19 cases.
+Their model demonstrates the importance of county-level
+mobility, although it focuses on intervention timing rather
+than resource allocation. Similarly, Chang et al.~\cite{chang2021}
+model mobility across ten metropolitan areas, finding that
+targeted restrictions on crowded locations can reduce
+transmission more efficiently than broad restrictions.
+However, their approach focuses on individual locations
+rather than nationwide allocation. We build on both
+approaches by using county-level mobility to evaluate
+intervention allocation under a fixed budget.
+
+\subsection{Allocating a limited budget}
+
+Preciado et al.~\cite{preciado2014} formulate epidemic
+resource allocation as a geometric optimization problem,
+allowing optimal solutions under specific assumptions.
+While this provides a useful mathematical framework,
+their approach does not directly consider changing
+mobility networks or population responsiveness.
+
+Rowthorn et al.~\cite{rowthorn2009} examine allocation
+between two connected populations, finding that
+prioritizing regions with fewer infections can sometimes
+be more effective than targeting those with more.
+However, their analysis is limited to two populations.
+We investigate whether similar patterns appear across
+thousands of connected counties.
+
+Weyant et al.~\cite{weyant2025} use PPO to determine
+weekly interventions in a stochastic metapopulation
+model of California counties and prisons, demonstrating
+improvements over fixed intervention rules. Their work
+provides a useful starting point, although it does not
+directly evaluate the value of behavioral information
+under a fixed weekly budget. We instead compare policies
+with different levels of knowledge about responsiveness.
+
+Wrigley-Field et al.~\cite{wrigleyfield2021} find that
+geographically targeted vaccination can improve
+public health outcomes compared to allocation based
+only on age. This further supports considering
+geographic differences in resource allocation,
+although our focus is on responsiveness to
+transmission-reducing interventions rather than vaccines.
+
+\subsection{Estimating behavior from social media}
+
+Lin et al.~\cite{lin2022} analyze 170 million geotagged
+U.S. tweets, identifying mask wearing in 19 million
+images and finding correlations of $r=0.61$ and $r=0.79$
+with national survey data. Their work demonstrates
+the potential of social media for estimating behavior,
+although geographic coverage varies and their approach
+focuses on explaining observed mask wearing rather
+than predicting it from sentiment.
+
+Similarly, Feng and Kirkley~\cite{feng2021} analyze
+13 million tweets across 49 cities, finding that
+sentiment predicts local mobility better than it predicts COVID-19 cases or deaths. This supports using social media to estimate behavior, although its usefulness for county-level intervention allocation remains unclear.
+
+Malik et al.~\cite{malik2015} demonstrate that geotagged
+Twitter users are not representative of the general
+population, while Lazer et al.~\cite{lazer2014} show
+how online prediction models can lose accuracy due
+to overfitting and changes in behavior. In the planned social media analysis, we will compare predictions against county population and survey baselines, hold out entire states for evaluation, and check performance across counties with different levels of tweet coverage. The resulting predictions will then be tested in the allocation model.
 
 \section{Proposed method}
 \subsection{Why county information may help}
 Two counties with the same current infection rate can differ in how much a unit of spending reduces exposure, how many residents receive that dose, and how local infections contribute to travel-related exposure. A single national responsiveness value averages away those differences. A planner that knows county scores can account for the marginal effect of spending and the diminishing returns from concentrating it in one place. Demographic predictions may capture part of that advantage even when survey data are incomplete. The exact-score comparison shows how much the planner can gain from better information in the simulated environment. We use the epidemic-only optimizer as a strong comparison because it already knows the epidemic and mobility network.
 
 \subsection{Data and alignment}
-Table~\ref{tab:data} summarizes the public inputs. We join county sources on five-digit FIPS identifiers and retain a common comparison set for the three proxy ranks that covers 99.94\% of the replay population. Counties outside that set remain in the epidemic network and receive the neutral score of 0.5 in all three proxy worlds. We check for duplicate county keys, invalid proxy ranges, and misaligned mobility matrices. Case-report corrections and reporting gaps are excluded from the calibration targets. Populations and county order are fixed across comparisons.
+Table~\ref{tab:data} summarizes the public datasets. We join county sources on five-digit FIPS identifiers and retain a common comparison set for the three proxy ranks that covers 99.94\% of the replay population. Counties outside that set remain in the epidemic network and receive the neutral score of 0.5 in all three proxy worlds. We check for duplicate county keys, invalid proxy ranges, and misaligned mobility matrices. Case-report corrections and reporting gaps are excluded from the calibration targets. Populations and county order are fixed across comparisons.
 
 \begin{table}[t]
 \caption{Public inputs and their purpose in the final study.}
@@ -77,7 +141,7 @@ Census adjacency \cite{adjacency} & Cross-state and within-state neighbors \\
 \end{tabular}
 \end{table}
 
-The July 2020 mask-use survey provides a measure of protective behavior collected before the replay begins. We add the fractions who say they wear a mask always and frequently, plus half the fraction who say sometimes. HHS non-hesitancy is one minus its estimated hesitant share. HHS measures attitudes after the replay, so it contributes a retrospective sensitivity check. The new proxy is the 2017 flu vaccination share among eligible Medicare enrollees. It measures uptake before the replay and can reflect access to care as well as willingness to vaccinate. Each raw measure is converted to a percentile rank over the common set, using average ranks for ties. Ranking places the three measures on a common scale and changes the interpretation from a raw difference in behavior to a relative county position.
+The July 2020 mask-use survey provides a measure of protective behavior collected before the replay begins. We add the fractions who say they wear a mask always and frequently, plus half the fraction who say sometimes. Vaccine non-hesitancy (HHS) is one minus its estimated hesitant share. HHS measures attitudes after the replay, so it contributes a retrospective sensitivity check. An additional proxy is the 2017 flu vaccination share among eligible Medicare enrollees. It measures uptake before the replay and can reflect access to care as well as willingness to vaccinate. Each raw measure is converted to a percentile rank over the common set, using average ranks for ties. Ranking places the three measures on a common scale and changes the interpretation from a raw difference in behavior to a relative county position.
 
 \subsection{The metapopulation model}
 We use a metapopulation SIR model to simulate COVID-19 transmission across U.S. counties. Each county contains susceptible (\(S\)), infectious (\(I\)), and recovered (\(R\)) populations, connected through a mobility network. Transmission is controlled by \(\beta_L\), the local transmission rate, \(\beta_M\), the mobility transmission rate, and \(\gamma\), the recovery rate.
@@ -119,9 +183,9 @@ We apply this reduction directly to the force of infection:
 Responsiveness stays fixed for each county throughout the replay. The dose can change each week and applies to the daily infection hazard throughout that week. At a given dose per resident, a higher responsiveness score produces a larger reduction in the hazard.
 
 \subsection{Planning the weekly allocations}
-Each planner chooses a schedule of county doses for all 12 weeks in advance. The objective is to minimize total new infections over 84 days. A logistic function converts each county's score to a per-resident dose between 0 and 8. For each week, bisection finds a common shift in the scores so that the population-weighted mean dose equals the weekly budget. L-BFGS-B then adjusts the scores to reduce total infections in a simulation that uses expected daily infection and recovery counts. After planning, the schedules are evaluated in 16 paired stochastic runs. Within each run, the schedules share the same random draws for daily infections and recoveries.
+Each planner chooses a schedule of county doses for all 12 weeks in advance. The objective is to minimize total new infections over 84 days. A logistic function converts each county's score to a per-resident dose between 0 and 8. At every evaluation, bisection finds a common weekly shift in the scores so that the population-weighted mean dose equals the weekly budget. L-BFGS-B, limited to 60 iterations, adjusts the scores to reduce total infections in a simulation that uses expected daily infection and recovery counts, and each planner keeps the lowest-loss schedule it evaluates. In our convergence checks the solver did not reach a stationary point, so each schedule is the best one found rather than an optimum. After planning, the schedules are evaluated in 16 paired stochastic runs. Within each run, the schedules share the same random draws for daily infections and recoveries.
 
-The exact-score optimizer can start from feasible schedules produced by the epidemic-only and demographic planners. In high-transmission settings with coefficients of 0.6 or 0.8, we also consider schedules lifted from the statewide optimizer under the same information and spending constraint. These additional starting schedules help the county optimizer search when high transmission produces a flat region of the objective. The solver remains a numerical search, so the exact-score policy is an information benchmark and its numerical solution depends on the search.
+The demographic planner starts from the epidemic-only schedule. The exact-score planner starts from whichever of a uniform, the epidemic-only, and the demographic schedule has the fewest expected infections under the simulator's scores. Because it keeps the best schedule it evaluates, its expected infections in the planning model can never exceed those of the other two schedules. The stochastic runs therefore test whether a guaranteed planning advantage carries over to sampled epidemics. The demographic planner has no such guarantee, because it judges schedules by its predicted scores. In high-transmission settings with coefficients of 0.6 or 0.8, we also consider schedules lifted from the statewide optimizer under the same information and spending constraint. These additional starting schedules help the county optimizer search when high transmission produces a flat region of the objective. The solver remains a numerical search, so both the exact-score benchmark and the share of it recovered by the demographic planner depend on the search.
 
 \subsection{Predicting county responsiveness}
 We use ridge regression to predict July masking percentiles from county population, population density, and socioeconomic characteristics from the 2018 CDC Social Vulnerability Index. We divide the states into five groups. For each group, we train the model on the other four groups and predict scores for counties in the held-out states. Missing predictor values are filled with training-set medians, and the features are standardized before fitting. The predictions from the five groups are combined into the county map used to plan weekly doses. We fit a separate model for each of the three proxies using the same procedure, a ridge penalty of 10, and predicted ranks clipped to the range from zero to one.
@@ -136,7 +200,7 @@ We replay September 7 through November 29, 2020 with weekly observed mobility. T
 We select each weekly allocation schedule in advance and evaluate it over the historical replay. Within each comparison, we hold fixed the initial epidemic conditions, historical mobility, budget, and intervention mechanism while varying the responsiveness information available to the planner. This design estimates how different response estimates affect the schedules chosen for a common epidemic setting. The results apply to schedules fixed in advance for this historical window.
 
 \subsection{Scope of proxy validation}
-To assess how the value of responsiveness information depends on the assumed response scores, we compare allocation under July masking, COVID-19 vaccine non-hesitancy, and pre-pandemic flu vaccine uptake. We vary dose and transmission to check how sensitive the findings are to epidemic conditions. Held-out prediction tests assess how well demographics recover each measured proxy. The border comparisons check whether those measures carry state-linked structure. Neither test observes what changes when a county receives extra spending. Establishing that link would require intervention exposure and measured responses, ideally with a design that can separate spending effects from state policy, access, and existing behavior.
+To assess how the value of responsiveness information depends on the assumed response scores, we compare allocation under July masking, COVID-19 vaccine non-hesitancy, and pre-pandemic flu vaccine uptake. We vary dose and transmission to check how sensitive the findings are to epidemic conditions. Held-out prediction tests assess how well demographics recover each measured proxy. The border comparisons check whether those measures carry state-linked structure. Establishing that link would require intervention exposure and measured responses, ideally with a design that can separate spending effects from state policy, access, and existing behavior.
 
 The allocation experiments compare the demographic predictor with the exact-score benchmark. A follow-up could test the incremental value of social-media features by adding them to the demographic regression, retaining the same state holdouts, and evaluating the resulting allocations with matched simulation draws.
 
@@ -164,7 +228,7 @@ The two-sided exact sign test counts positive and negative differences and drops
 \subsection{Replay check and value of information}
 The calibration used 6,995,303 reported cases on eligible county-days. The deterministic no-added-intervention replay produced 7,027,919 modeled infections over all modeled county-days. Weekly fitted totals match observed totals on calibration days by construction. This checks the replay and its reporting mask, while the chronological forecast experiment assesses performance on held-out weeks.
 
-Table~\ref{tab:main} shows that the demographic predictor recovered around 25--32\% of the exact-score improvement. For masking, this represents 42,450 fewer simulated infections under demographic planning and about 132,928 fewer under exact scores. The flu proxy yielded the largest reduction for the exact-score planner in the calibrated comparison. Each row represents a different assumed response surface, which explains why baseline totals differ between rows.
+Table~\ref{tab:main} shows that the demographic predictor recovered around 25--32\% of the exact-score improvement. This share depends on where the search starts. In an earlier configuration with weekly dose 0.107, starting the demographic planner from a uniform schedule instead of the epidemic-only schedule raised its gain from 1.21\% to 1.81\%. For masking, this represents 42,450 fewer simulated infections under demographic planning and about 132,928 fewer under exact scores. The flu proxy yielded the largest reduction for the exact-score planner in the calibrated comparison. Each row represents a different assumed response surface, which explains why baseline totals differ between rows.
 
 Held-out mean absolute rank error fell from approximately 0.250 under the constant score to 0.207 for masking, 0.210 for non-hesitancy, and 0.186 for flu uptake. Ridge had lower error in 45, 38, and 46 of 51 jurisdictions, respectively. Their Holm-adjusted p-values were \(3.7\times10^{-8}\), \(0.00062\), and \(7.0\times10^{-9}\). The lower flu rank error shows that its county pattern was easier to predict on average. The sensitivity experiment below shows why that alone cannot guarantee better decisions.
 
@@ -176,7 +240,7 @@ Held-out mean absolute rank error fell from approximately 0.250 under the consta
 \end{figure*}
 
 \subsection{Sensitivity to dose and transmission}
-Figure~\ref{fig:grid} compares the full grid. Exact scores improved on epidemic-only planning in all 48 fixed-rate proxy comparisons. The gains ranged from 2.71\% to 34.41\%. Demographic predictions improved outcomes in 45 of the 48 comparisons. Gains ranged from 0.33\% to 28.06\% when positive, while the three losses occurred with the flu proxy at transmission 0.6. For example, at weekly dose 0.6 and transmission 0.6, the flu predictor produced 3.47\% more modeled infections, while exact flu ranks produced 9.41\% fewer.
+Figure~\ref{fig:grid} compares the full grid. Exact scores improved on epidemic-only planning in all 48 fixed-rate proxy comparisons, which their warm start guarantees in the planning model. The gains ranged from 2.71\% to 34.41\%. Demographic predictions improved outcomes in 45 of the 48 comparisons. Gains ranged from 0.33\% to 28.06\% when positive, while the three losses occurred with the flu proxy at transmission 0.6. For example, at weekly dose 0.6 and transmission 0.6, the flu predictor produced 3.47\% more modeled infections, while exact flu ranks produced 9.41\% fewer.
 
 The same predictor can therefore be useful in one epidemic condition and costly in another. Rank error averages over counties, but the planner values errors differently depending on where it spends and how the epidemic is moving. A county prediction can be accurate on average while misranking the counties that matter most for a given budget. The sign tests show that changes were consistent across the simulator's random draws. These draws do not capture uncertainty about the true response surface or expected effects of policies in the field.
 
@@ -194,7 +258,7 @@ For allocation, we use the county SIR to optimize and evaluate all three schedul
 
 Figure~\ref{fig:controlled-allocation} reports the percent reduction in modeled infections from the statewide plan to the county plan. The statewide and county schedules produced 2,347,651 and 1,966,663 modeled infections at daily transmission 0.2 and weekly dose 0.8, a reduction of 380,988 infections (16.23\%). Keeping one dose per state but using county predictions produced 2,307,121 infections. Allowing doses to vary by county then reduced infections by 14.76\% relative to that intermediate plan. County targeting reduced infections in all 16 settings. County predictions alone had smaller, mixed effects when doses stayed fixed within states.
 
-The infection counts followed the same pattern for all three planners. They fell as the weekly dose increased and rose as transmission increased. The percent reductions can vary because the comparison baseline changes with the setting. These are deterministic comparisons across fixed settings. The county optimizer reached the 120-iteration limit in all 16 cells, so the figures describe the schedules found by the solver. The smallest differences are close to ties.
+The infection counts followed the same pattern for all three planners. They fell as the weekly dose increased and rose as transmission increased. The percent reductions can vary because the comparison baseline changes with the setting. These are deterministic comparisons across fixed settings. The county optimizer reached the 120-iteration limit in all 16 cells, so the figures describe the schedules found by the solver. 
 
 \begin{figure}[t]
 \centering
@@ -230,14 +294,14 @@ Medicare flu uptake & 6.00 & 4.00 & 14 of 20 & 0.231 \\
 \end{tabular}
 \end{table*}
 
-The typical cross-state gap in HHS non-hesitancy was 5.19 percentage points, versus 0.00 within a state (Table~\ref{tab:border}). HHS had a larger mean across-state gap in 18 of 20 borders, with a median border excess of 4.60 percentage points (Figure~\ref{fig:border}). HHS incorporates state of residence into its estimator and apportions estimates from Census microdata areas to counties. That construction can make nearby counties within a state share identical values. The measured border difference is consistent with state-level structure already present in the proxy. The matching compares similar observed demographics, and remaining differences can reflect survey construction, access, or state context. Policy effects cannot be isolated by this design. For July masking, the median across-state gap over triples was 3.80 percentage points and the median within-state gap was 4.15 percentage points. The median of the 20 border mean differences was +1.05 percentage points. These summaries weight triples differently. The masking and flu results were inconclusive across the selected borders.
+The typical cross-state gap in vaccine non-hesitancy was 5.19 percentage points, versus 0.00 within a state (Table~\ref{tab:border}). Vaccine non hesitancy had a larger mean across-state gap in 18 of 20 borders, with a median border excess of 4.60 percentage points (Figure~\ref{fig:border}). HHS incorporates state of residence into its estimator and apportions estimates from Census microdata areas to counties. That construction can make nearby counties within a state share identical values. The measured border difference is consistent with state-level structure already present in the proxy. The matching compares similar observed demographics, and remaining differences can reflect survey construction, access, or state context. Policy effects cannot be isolated by this design. For July masking, the median across-state gap over triples was 3.80 percentage points and the median within-state gap was 4.15 percentage points. The median of the 20 border mean differences was +1.05 percentage points. These summaries weight triples differently. The masking and flu results were inconclusive across the selected borders.
 
 \section{Conclusion and discussion}
 \paragraph{Value of responsiveness information.}
-Under calibrated conditions, the county predictor recovered roughly one-quarter to one-third of the exact-score gain. For each of the three proxies, the demographic and exact-score planners reduced modeled infections in all 16 paired runs relative to epidemic-only planning. The size of these reductions depends on the information available to the planner and the weekly budget. In the sensitivity grid, the flu-uptake predictor sometimes produced more infections than epidemic-only planning despite having the smallest mean rank error in held-out states. The mean error weights a county with little marginal benefit from spending just as much as a county where a small allocation change matters. Improving average rank error can therefore leave the consequential decisions unchanged or move effort toward the wrong counties.
+Under calibrated conditions, the county predictor, started from the epidemic-only schedule, recovered roughly one-quarter to one-third of the exact-score gain. For each of the three proxies, the demographic and exact-score planners reduced modeled infections in all 16 paired runs relative to epidemic-only planning. The size of these reductions depends on the information available to the planner and the weekly budget. In the sensitivity grid, the flu-uptake predictor sometimes produced more infections than epidemic-only planning despite having the smallest mean rank error in held-out states. The mean error weights a county with little marginal benefit from spending just as much as a county where a small allocation change matters. Improving average rank error can therefore leave the consequential decisions unchanged or move effort toward the wrong counties.
 
 \paragraph{What the proxies measure.}
-Mask-use surveys describe how often people reported wearing masks during a particular period. A county with high mask use may already have widespread adoption, leaving less room for an intervention to increase it. A county with low mask use could have more room for improvement, but its residents may also be harder to reach. Vaccine non-hesitancy measures an estimated attitude, while flu vaccination uptake can reflect access and the characteristics of the Medicare population. In the model, \(p_i(t)\) determines how much additional effort reduces hazard. The study has no direct observation of that response to additional effort. In a separate raw-masking check with zero mobility coupling, exact county scores added little over state-average scores when raw fractions replaced percentile ranks. The rank transformation changes the spread of the values in the dose-response equation, so part of the apparent benefit can depend on how the proxy is encoded.
+Mask-use surveys describe how often people reported wearing masks during a particular period. A county with high mask use may already have widespread adoption, leaving less room for an intervention to increase it. A county with low mask use could have more room for improvement, but its residents may also be harder to reach. Vaccine non-hesitancy measures an estimated attitude, while flu vaccination uptake can reflect access and the characteristics of the Medicare population. In the model, \(p_i(t)\) determines how much additional effort reduces hazard. The study has no direct observation of that response to additional effort. In a separate raw-masking check with zero mobility coupling, exact county scores did not improve on state-average scores when raw fractions replaced percentile ranks (72,284 versus 72,582 fewer infections than epidemic-only planning). A converged optimizer using the true scores should not do worse, so this result also reflects the incomplete search. The rank transformation changes the spread of the values in the dose-response equation, so part of the apparent benefit can depend on how the proxy is encoded.
 
 \paragraph{Geographic resolution and state borders.}
 The similar held-out state-total forecasts indicate that aggregating the simulator can preserve accuracy at the scale we measured (Figure~\ref{fig:resolution}). The controlled allocation comparison holds the simulator fixed and measures the value of decisions made at different scales. Most of the advantage at daily transmission 0.2 came from being able to vary doses within states. At higher transmission the gains were generally smaller, and changing the responsiveness predictions while keeping a single state dose sometimes increased projected infections. These findings support county targeting under the masking response assumption in this replay, with the size of the benefit depending on the epidemic setting. A separate cold-start comparison also found uncertainty in the value of finer predictions when both planners could still assign county doses. Its 90\% state-cluster bootstrap interval ranged from about 32,174 more infections to 42,656 fewer.
