@@ -6,7 +6,7 @@ Consider an agency with a fixed weekly budget to promote protective behavior acr
 
 We use a county-level susceptible, infectious, and recovered (SIR) model to replay September 7 through November 29, 2020. Counties are connected through weekly mobility networks. We ask how much knowing county responsiveness improves intervention allocation, and how much of that improvement we can recover when responsiveness is estimated from available county data.
 
-[Final report (PDF)](submission/final-report.pdf) · [Prepared replay data](data/replay-inputs.zip) · [All allocation tests](results/final_study/allocation_tests.csv)
+[Final report (PDF)](submission/final-report.pdf) · [Editable ACM LaTeX source](submission/final-report.tex) · [Prepared replay data](data/replay-inputs.zip) · [All allocation tests](results/final_study/allocation_tests.csv)
 
 ## How the comparison works
 
@@ -74,6 +74,19 @@ The masking measure comes from the July 2020 NYT/Dynata survey, HHS non-hesitanc
 ## How the tests work
 
 A paired sign test counts which side has the better result in each pair, leaving out ties. For allocation a pair is the same random seed under two plans. For prediction and forecasting, a pair is one jurisdiction scored two ways. For the border test, a pair is the two gaps summarized for one border. We use two-sided p-values and apply Holm correction within the allocation, prediction, and border test groups. The separate forecast comparison reports its unadjusted p-value. The sign tests tell us how consistently one side did better. The counts and errors show the size of the differences.
+
+## Edit the ACM report
+
+Open [`submission/final-report.tex`](submission/final-report.tex) to edit the text, equations, tables, or references. The file uses the ACM two-column conference layout (`acmart`, `sigconf`), with ACM publication metadata suppressed for this course report.
+
+For Overleaf, upload `final-report.tex` and the [`figures/`](submission/figures/) folder into the same project and select `final-report.tex` as the main document. For a local build, run this from the repository root with Tectonic installed.
+
+```bash
+cd submission
+tectonic -X compile final-report.tex
+```
+
+The build writes `submission/final-report.pdf`. The source contains its bibliography and reads the figures from the adjacent folder.
 
 ## Reproduce the results
 
