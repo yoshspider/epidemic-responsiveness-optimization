@@ -32,15 +32,33 @@ The historical calibration used 6,995,303 reported cases on eligible county-days
 
 The table shows means across the same 16 seeds at calibrated transmission and weekly dose 0.2. Each percentage compares a planner with the epidemic-only planner in the same row. The demographic planner recovered about 25% to 32% of the modeled gains from exact scores. All six improvements held across all 16 matched runs (Holm-adjusted p = 0.00519). [Infection totals for every setting](results/final_study/infection_totals.csv) · [Individual simulation runs](results/final_study/allocation_trials.csv)
 
-We also crossed weekly doses and daily transmission coefficients of **0.2, 0.4, 0.6, and 0.8**. Exact scores improved on epidemic-only planning for all 48 proxy and setting combinations. The demographic planner improved in 45. The three losses occurred with the flu uptake proxy at transmission 0.6. For example, at dose 0.6, that planner produced 3.47% more modeled infections, while the exact-score planner produced 9.41% fewer. [Full sensitivity figure](results/final_study/figures/sensitivity.png)
+We also crossed weekly doses and daily transmission coefficients of **0.2, 0.4, 0.6, and 0.8**. Exact scores improved on epidemic-only planning for all 48 proxy and setting combinations. The demographic planner improved in 45. The three losses occurred with the flu uptake proxy at transmission 0.6. For example, at dose 0.6, that planner produced 3.47% more modeled infections, while the exact-score planner produced 9.41% fewer.
+
+![Three-proxy heatmaps showing the percent change in modeled infections across weekly doses and transmission rates. Blue means fewer infections and red means more compared with epidemic-only planning.](results/final_study/figures/sensitivity.png)
 
 ### State versus county
 
-![Held-out state forecast accuracy and statewide versus county allocation](results/final_study/figures/state-resolution.png)
+**Held-out forecasts.** We fit transmission on the first eight weeks and evaluated four one-week forecasts in November. One model simulates counties and adds up predictions by state. The other simulates each state as one unit. The graph subtracts the county model's error from the statewide model's error. Dots to the right of zero favor the county model. Errors averaged **20.81** for statewide SIR and **20.78** for the county SIR, in cases per 100,000 people per day (41 jurisdictions, p = 0.755). [Forecast errors by state](results/final_study/state_errors.csv)
 
-**Left panel — held-out forecasts.** We fit transmission on the first eight weeks and evaluated four one-week forecasts in November. One model simulates counties and sums their predictions by state. The other simulates each state as one unit. For each state we subtract the county model's mean absolute error from the statewide model's error. Dots to the right of zero favor county SIR. Errors averaged **20.81** for statewide SIR and **20.78** for county SIR, in cases per 100,000 people per day. The comparison covered 41 jurisdictions (p = 0.755). [Forecast errors by state](results/final_study/state_errors.csv)
+![Differences in held-out forecast error between statewide and county SIR](submission/figures/state-resolution.png)
 
-**Right panel — allocation.** The statewide planner gives all counties in a state the same dose per person. The county planner can vary doses within the state. We evaluate both schedules in the same county simulator with the same national budget. A positive cell means the county planner produced fewer infections. At calibrated transmission and dose 0.2, county planning reduced modeled infections by **8.97%**, or about **222,710 infections**, relative to statewide planning. [Allocation comparisons](results/final_study/allocation_tests.csv)
+**Allocation.** We use the county SIR to choose and evaluate all three schedules. All plans start with the same epidemic, spend the same weekly budget, and are scored with the same county masking response scores.
+
+| Plan | Predictions used to choose doses | Doses allowed |
+| --- | --- | --- |
+| State | Population-weighted state averages of county predictions | One dose per resident for each state per week |
+| State with county information | County predictions | One dose per resident for each state per week |
+| County | County predictions | One dose per resident for each county per week |
+
+#### Improvement with county allocation
+
+Percent fewer modeled infections than the statewide plan using state-average predictions.
+
+<img src="submission/figures/county-allocation-improvement.png" width="460" alt="Improvement with county allocation across sixteen transmission and dose settings. All cells are positive, ranging from 0.04% to 16.23%.">
+
+At transmission **0.2** and dose **0.8**, the three plans projected **2,347,651**, **2,307,121**, and **1,966,663** infections in the order shown above. The county plan reduced infections by **380,988** relative to the state plan. At that setting, using county predictions while keeping one dose per state reduced infections by **1.73%**. Allowing separate county doses then reduced infections by another **14.76%** relative to that intermediate plan. The infection totals for every plan decreased as doses increased and increased as transmission rose.
+
+This grid compares fixed settings in a deterministic masking replay. The county optimizer hit the 120-iteration limit in all 16 settings. The smallest differences are close to ties. [Infection totals and both supporting comparisons for all 16 settings](results/final_study/controlled-state-vs-county.csv)
 
 ### Across-state versus within-state gaps
 
@@ -73,7 +91,7 @@ The masking measure comes from the July 2020 NYT/Dynata survey, HHS non-hesitanc
 
 ## How the tests work
 
-A paired sign test counts which side has the better result in each pair, leaving out ties. For allocation a pair is the same random seed under two plans. For prediction and forecasting, a pair is one jurisdiction scored two ways. For the border test, a pair is the two gaps summarized for one border. We use two-sided p-values and apply Holm correction within the allocation, prediction, and border test groups. The separate forecast comparison reports its unadjusted p-value. The sign tests tell us how consistently one side did better. The counts and errors show the size of the differences.
+A paired sign test counts which side has the better result in each pair, leaving out ties. For stochastic allocation experiments, a pair is the same random seed under two plans. The deterministic state-versus-county grid reports modeled differences for each setting. For prediction and forecasting, a pair is one jurisdiction scored two ways. For the border test, a pair is the two gaps summarized for one border. We use two-sided p-values and apply Holm correction within the allocation, prediction, and border test groups. The separate forecast comparison reports its unadjusted p-value. The sign tests tell us how consistently one side did better. The counts and errors show the size of the differences.
 
 ## Edit the ACM report
 
@@ -99,4 +117,4 @@ python -m epidemic.final_study --diagnostics-only
 python -m epidemic.final_study
 ```
 
-To regenerate the weekly proxy counts, run `python analysis/weekly_proxy_replay.py`. To download the public inputs and rebuild the calibration, run `python -m epidemic.data` followed by `python -m epidemic.us_weekly_case_calibration`. After calibration, `python -m epidemic.final_study --diagnostics-only --pack-inputs` rebuilds the portable data bundle. The additional validation scripts live in [analysis](analysis/) and write their tables to [outputs](outputs/). Start with [stage3.py](analysis/stage3.py) for the specification checks. Use `python -m epidemic.us_case_calibrated_proxy --target-baseline 3500000` for the original midpoint run.
+To reproduce the controlled state-versus-county grid, run `python -m analysis.controlled_allocation_grid` from the repository root. To regenerate the weekly proxy counts, run `python analysis/weekly_proxy_replay.py`. To download the public inputs and rebuild the calibration, run `python -m epidemic.data` followed by `python -m epidemic.us_weekly_case_calibration`. After calibration, `python -m epidemic.final_study --diagnostics-only --pack-inputs` rebuilds the portable data bundle. The additional validation scripts live in [analysis](analysis/) and write their tables to [outputs](outputs/). Start with [stage3.py](analysis/stage3.py) for the specification checks. Use `python -m epidemic.us_case_calibrated_proxy --target-baseline 3500000` for the original midpoint run.
