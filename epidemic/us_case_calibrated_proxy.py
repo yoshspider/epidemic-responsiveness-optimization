@@ -15,8 +15,8 @@ from .replay_inputs import predict
 
 CALIBRATION = Path("outputs/weekly_case_calibration")
 OUT = Path("outputs/case_calibrated_proxy")
-DOSE = .8
-REFERENCE = .5
+DOSE = 0.8
+REFERENCE = 0.5
 DRAWS = 16
 
 
@@ -37,8 +37,11 @@ def simulate(plan, truth, n, s, i, matrices, beta, m, uniforms):
 def main():
     """Evaluate three planners on one response surface and one historical window."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target-baseline", type=float,
-                        help="Choose the budget to approach this epidemic-only infection total")
+    parser.add_argument(
+        "--target-baseline",
+        type=float,
+        help="Choose the budget to approach this epidemic-only infection total",
+    )
     settings = parser.parse_args()
     out = OUT.with_name("case_calibrated_main")
     if settings.target_baseline is not None:
@@ -50,13 +53,24 @@ def main():
         n, s, i, fips = (initial[key] for key in ("n", "s", "i", "fips"))
     matrices = [sparse.load_npz(CALIBRATION / f"mobility_{week}.npz") for week in range(12)]
     mask = pd.read_csv("data/raw/nyt_mask_use.csv", dtype={"COUNTYFP": str}).set_index("COUNTYFP")
-    july = (mask.ALWAYS + mask.FREQUENTLY + .5 * mask.SOMETIMES).reindex(fips).to_numpy()
+    july = (mask.ALWAYS + mask.FREQUENTLY + 0.5 * mask.SOMETIMES).reindex(fips).to_numpy()
     if not np.isfinite(july).all():
         raise ValueError("NYT masking is missing for a calibration county")
-    truth = (rankdata(july) - .5) / len(july)
+    truth = (rankdata(july) - 0.5) / len(july)
 
-    columns = ["E_PCI", "EP_POV", "EP_UNEMP", "EP_NOHSDP", "EP_AGE65", "EP_DISABL",
-               "EP_SNGPNT", "EP_LIMENG", "EP_NOVEH", "EP_UNINSUR", "AREA_SQMI"]
+    columns = [
+        "E_PCI",
+        "EP_POV",
+        "EP_UNEMP",
+        "EP_NOHSDP",
+        "EP_AGE65",
+        "EP_DISABL",
+        "EP_SNGPNT",
+        "EP_LIMENG",
+        "EP_NOVEH",
+        "EP_UNINSUR",
+        "AREA_SQMI",
+    ]
     svi = pd.read_csv("data/raw/alternative_sources/cdc_svi2018_counties.csv", dtype={"FIPS": str})
     features = svi.set_index("FIPS")[columns].reindex(fips).apply(pd.to_numeric, errors="coerce")
     features = features.where(features >= 0)
@@ -66,8 +80,20 @@ def main():
     predicted = predict(truth, features, states)
 
     def plan(response, starts=(), *, dose=DOSE):
-        return optimize(n, s, i, response, matrices, beta, mobility, "recipient",
-                        dose, starts, 60, schedule="weekly")[0]
+        return optimize(
+            n,
+            s,
+            i,
+            response,
+            matrices,
+            beta,
+            mobility,
+            "recipient",
+            dose,
+            starts,
+            60,
+            schedule="weekly",
+        )[0]
 
     reference = np.full(len(n), REFERENCE)
     dose = DOSE
@@ -79,15 +105,16 @@ def main():
             parser.error("--target-baseline must be positive and finite")
 
         def baseline_gap(budget):
-            schedule = (plan(reference, dose=budget) if budget else
-                        np.zeros((len(matrices), len(n))))
-            infections = objective(schedule, n, s, i, truth, matrices,
-                                   beta, mobility, "recipient", gradient=False)
-            print(f"Dose {budget:.5f}: epidemic-only mean-count total {infections:,.0f}",
-                  flush=True)
+            schedule = plan(reference, dose=budget) if budget else np.zeros((len(matrices), len(n)))
+            infections = objective(
+                schedule, n, s, i, truth, matrices, beta, mobility, "recipient", gradient=False
+            )
+            print(
+                f"Dose {budget:.5f}: epidemic-only mean-count total {infections:,.0f}", flush=True
+            )
             return infections - target
 
-        dose = brentq(baseline_gap, 0, DOSE, xtol=.0005)
+        dose = brentq(baseline_gap, 0, DOSE, xtol=0.0005)
         epidemic_only = plan(reference, dose=dose)
 
     county_predictor = plan(predicted, [epidemic_only], dose=dose)
@@ -111,20 +138,31 @@ def main():
     wide = trials.pivot(index="seed", columns="policy", values="infections")
     mean_infections = wide.loc[:, list(plans)].mean()
     result = mean_infections.rename_axis("policy").rename("mean_infections").reset_index()
-    result["fewer_than_epidemic_only_pct"] = (
-        100 * (1 - result.mean_infections / mean_infections["epidemic_only"])
+    result["fewer_than_epidemic_only_pct"] = 100 * (
+        1 - result.mean_infections / mean_infections["epidemic_only"]
     )
     result.to_csv(out / "summary.csv", index=False)
     trials.to_csv(out / "trials.csv", index=False)
     np.savez_compressed(out / "plans.npz", fips=fips, **plans)
-    (out / "manifest.json").write_text(json.dumps(dict(
-        counties=len(n), weekly_beta=beta.tolist(), mobility_share=mobility,
-        weeks="2020-09-07 to 2020-11-29", calibration="Retrospective weekly national case tracking",
-        calibration_overlap=True, weekly_dose=dose, target_baseline=settings.target_baseline,
-        epidemic_only_reference=REFERENCE,
-        paired_draws=DRAWS, target="NYT July masking percentiles as assumed response",
-        features=features.columns.tolist(),
-    ), indent=2))
+    (out / "manifest.json").write_text(
+        json.dumps(
+            dict(
+                counties=len(n),
+                weekly_beta=beta.tolist(),
+                mobility_share=mobility,
+                weeks="2020-09-07 to 2020-11-29",
+                calibration="Retrospective weekly national case tracking",
+                calibration_overlap=True,
+                weekly_dose=dose,
+                target_baseline=settings.target_baseline,
+                epidemic_only_reference=REFERENCE,
+                paired_draws=DRAWS,
+                target="NYT July masking percentiles as assumed response",
+                features=features.columns.tolist(),
+            ),
+            indent=2,
+        )
+    )
     print(result.to_string(index=False))
 
 

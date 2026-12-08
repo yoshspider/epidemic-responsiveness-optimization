@@ -1,96 +1,91 @@
-# Behavioral responsiveness in epidemic resource allocation
+# Using County Behavior to Allocate Epidemic Interventions
 
-Does county-level behavioral information improve the allocation of a fixed
-epidemic-intervention budget? A metapopulation SIR over 3,133 US counties
-allocates a fixed weekly budget across twelve weeks of autumn 2020, comparing
-planners that differ only in what they know about county "responsiveness".
+Yash Agrawal and Sanika Ainchwar · Georgia Institute of Technology
 
-**The answer is no, and the reason is now measured rather than asserted.** What
-matters is not behavioral information but **allocation resolution**: 57-63% of
-the marginal value of a dose varies *within* states, so a planner constrained
-to state-level allocation cannot reach it regardless of what it knows.
+Consider an agency with a fixed weekly budget to promote protective behavior across U.S. counties. The agency must decide how to distribute its resources to minimize COVID-19 transmission. Intervention effectiveness depends on county population and responsiveness to interventions. We assume spending reduces transmission with diminishing returns, so the same investment may have different effects across counties.
 
-This repository holds the code and the tables it writes, nothing else. The
-consolidated results record, the pre-registration with its amendments, and the
-midterm writeup live with the paper.
+We use a county-level susceptible, infectious, and recovered (SIR) model to replay September 7 through November 29, 2020. Counties are connected through weekly mobility networks. We ask how much knowing county responsiveness improves intervention allocation, and how much of that improvement we can recover when responsiveness is estimated from available county data.
 
-| Finding | Size | Status |
-|---|---:|---|
-| Allocating per county rather than per state | 260,000-515,000 infections | Robust: 10 of 12 specifications, both proxies, p = 1e-04 |
-| Knowing every county's true responsiveness | 7,600-377,000 infections | Artifact: significant only under a percentile-rank surface |
-| Knowing *predicted* county responsiveness | bounded under ~44,000 | Null in every well-identified specification tested |
-| Aggregating the SIR itself to states | 6,350-6,389 infections | Nearly free |
+[Final report (PDF)](submission/final-report.pdf) · [Prepared replay data](data/replay-inputs.zip) · [All allocation tests](results/final_study/allocation_tests.csv)
 
-The behavioral path is closed by seven independent obstructions, including two
-that no better data would fix: the optimizer consumes a response *slope*, which
-no record without intervention dose variation can identify, and the measured
-value of responsiveness information turns out to be a function of the proxy
-surface's spatial statistics rather than of its epidemiological content.
+## How the comparison works
 
-**Interpretation.** These are internal-validity claims about a model class, not
-empirical claims about COVID-19. Assigning survey fractions or mobility indices
-as responsiveness is a modeling assumption; the dose has no physical units; and
-these simulations do not identify causal effects of spending.
+| Planner | What it knows when assigning doses |
+| --- | --- |
+| Epidemic only | Assumes every county has the same responsiveness score of 0.5. It can still assign different doses based on the outbreak and mobility. |
+| Demographic predictor | Uses ridge regression to predict each county's proxy rank from population, density, and socioeconomic characteristics. Entire states are held out during training. |
+| Exact scores | Receives the same county responsiveness scores used by the simulator. This gives a benchmark for what better information is worth under that assumption. |
 
-## Layout
+A dose is the amount of intervention effort per resident. Every planner spends the same population-weighted budget each week. Each proxy defines its own set of county responsiveness scores, and we compare plans within that set under the same initial conditions, mobility, transmission rates, and random draws.
 
-| Directory | Contents |
-|---|---|
-| `epidemic/` | The model: mechanisms, adjoint gradient, optimizer, shared replay inputs, test battery, and three packaged experiments |
-| `analysis/` | One script per experiment, each writing one directory under `outputs/`. See [analysis/README.md](analysis/README.md) |
-| `outputs/` | Results. The small tables that back every number are versioned; the large `.npz` arrays are not |
-| `results/` | The midterm result tables, kept as provenance — their headline is superseded, see below |
-| `tests/` | Unit tests for the mechanisms and the state aggregation |
-| `data/` | Public inputs, 777 MB, not versioned. Re-fetchable from `data/raw/bootstrap_downloads.json`, which records every source URL with its sha256 |
+## Reported cases and modeled infections
 
-## Reproduce
+![Weekly reported cases and modeled infections for the three proxy planners](results/final_study/figures/reported-cases.png)
 
-Python 3.11 or newer. The first command downloads the public sources and reuses
-cached copies.
+The gray bars show NYT-reported cases on the county-days used for calibration. The dashed line shows the model with no added intervention. The three colored lines show mean weekly modeled infections across **16 paired runs** using the demographic planner at a weekly dose of **0.2**. The three lines use masking, COVID-19 vaccine non-hesitancy, and Medicare flu vaccination uptake as separate proxies. The observations used for calibration totaled **6,995,303 reported cases**. The model with no added intervention produced **7,027,919 modeled infections** across all modeled county-days. [Weekly values behind the chart](results/final_study/weekly_proxy_infections.csv)
+
+### How much did better information help?
+
+| Assumed response proxy | Epidemic-only infections | Demographic planner infections | Exact-score planner infections |
+| --- | ---: | ---: | ---: |
+| July masking | 2,301,197 | 2,258,747 (1.84% fewer) | 2,168,269 (5.78% fewer) |
+| COVID-19 vaccine non-hesitancy | 2,558,098 | 2,528,287 (1.17% fewer) | 2,438,983 (4.66% fewer) |
+| Medicare flu vaccination uptake | 2,417,929 | 2,372,545 (1.88% fewer) | 2,268,185 (6.19% fewer) |
+
+The table shows means across the same 16 seeds at calibrated transmission and weekly dose 0.2. Each percentage compares a planner with the epidemic-only planner in the same row. The demographic planner recovered about 25% to 32% of the modeled gains from exact scores. All six improvements held across all 16 matched runs (Holm-adjusted p = 0.00519). [Infection totals for every setting](results/final_study/infection_totals.csv) · [Individual simulation runs](results/final_study/allocation_trials.csv)
+
+We also crossed weekly doses and daily transmission coefficients of **0.2, 0.4, 0.6, and 0.8**. Exact scores improved on epidemic-only planning for all 48 proxy and setting combinations. The demographic planner improved in 45. The three losses occurred with the flu uptake proxy at transmission 0.6. For example, at dose 0.6, that planner produced 3.47% more modeled infections, while the exact-score planner produced 9.41% fewer. [Full sensitivity figure](results/final_study/figures/sensitivity.png)
+
+### State versus county
+
+![Held-out state forecast accuracy and statewide versus county allocation](results/final_study/figures/state-resolution.png)
+
+**Left panel — held-out forecasts.** We fit transmission on the first eight weeks and evaluated four one-week forecasts in November. One model simulates counties and sums their predictions by state. The other simulates each state as one unit. For each state we subtract the county model's mean absolute error from the statewide model's error. Dots to the right of zero favor county SIR. Errors averaged **20.81** for statewide SIR and **20.78** for county SIR, in cases per 100,000 people per day. The comparison covered 41 jurisdictions (p = 0.755). [Forecast errors by state](results/final_study/state_errors.csv)
+
+**Right panel — allocation.** The statewide planner gives all counties in a state the same dose per person. The county planner can vary doses within the state. We evaluate both schedules in the same county simulator with the same national budget. A positive cell means the county planner produced fewer infections. At calibrated transmission and dose 0.2, county planning reduced modeled infections by **8.97%**, or about **222,710 infections**, relative to statewide planning. [Allocation comparisons](results/final_study/allocation_tests.csv)
+
+### Across-state versus within-state gaps
+
+![Matched county gaps across state borders and within the same state](results/final_study/figures/border-matches.png)
+
+Each matched set contains an anchor county and two demographically similar neighbors. One neighbor is across the state line, and the other is in the anchor's state. We measure how far each neighbor's proxy score is from the anchor's score. For one masking match, those gaps were **4.65 percentage points across the state line** and **6.70 within the same state**. The across-state gap minus the within-state gap was **−2.05 percentage points**.
+
+The left panel shows the median of each type of gap across 89 matched sets. For the right panel, we subtract the gaps for each set and average the differences within each of 20 state borders. The right-hand bars show the median of those 20 border averages. The test counts how many borders have larger gaps across state lines. HHS vaccine non-hesitancy had the clearest border pattern (adjusted p = 0.00121). HHS uses state of residence in its estimates, so the gap may partly reflect how that measure was built. [Matched counties](results/final_study/border_matches.csv) · [Border tests](results/final_study/border_tests.csv)
+
+## What we can conclude about the proxies
+
+Masking, vaccine attitudes, and flu uptake describe how people behave or what they report. Responsiveness is how much an **additional** intervention changes behavior or transmission. The simulation uses each proxy's ranks as an assumed response. The comparison shows what that information can buy under that assumption. Measuring the real response to more spending would require observing how behavior or transmission changes under different intervention doses.
+
+Additional checks found that the apparent benefit depended on how masking was scaled and what the county predictor was compared against. For example, with raw masking fractions and no mobility coupling, exact county scores added little over state-average scores. In a cold-start comparison, the demographic planner saved about **5,489 modeled infections** relative to a planner that used state-average response scores and could still vary doses by county. Its 90% state-cluster interval ranged from about **32,174 more infections to 42,656 fewer**. Across these checks, the benefit from being able to assign different doses within a state was more consistent than the benefit from finer response estimates. [Scale checks](outputs/stage01_falsification/stage0_transform_icc.csv) · [Specification comparisons](outputs/stage3_specification/inference.csv) · [State-clustered intervals](outputs/phase3_closed_inference/equivalence.csv)
+
+## Data and files
+
+The [replay input bundle](data/replay-inputs.zip) contains county inputs, initial epidemic counts, 12 weekly mobility matrices, fitted transmission rates, forecast-holdout reports, county adjacency, and source records. County FIPS codes are five-digit identifiers. Keep leading zeros when reading the data.
+
+| File | What it contains |
+| --- | --- |
+| [County inputs](results/final_study/county_inputs.csv) | County population, demographic features, raw proxy values, and the percentile ranks used for simulation |
+| [Reported and modeled weekly counts](results/final_study/weekly_proxy_infections.csv) | Weekly historical reports, the fitted replay, and the three demographic-planner series |
+| [Infection totals](results/final_study/infection_totals.csv) and [allocation tests](results/final_study/allocation_tests.csv) | Infection counts, size and direction of differences, and p-values by planner and setting |
+| [Prediction tests](results/final_study/prediction_tests.csv), [forecast errors](results/final_study/state_errors.csv), and [border tests](results/final_study/border_tests.csv) | The three additional comparisons and their test results |
+| [Midpoint summary](results/summary.csv) and [midpoint runs](results/trials.csv) | Original masking experiment at the illustrative target of 3.5 million modeled infections |
+| [Validation outputs](outputs/) and [run settings](results/final_study/manifest.json) | Additional result tables, settings, and checks |
+
+The masking measure comes from the July 2020 NYT/Dynata survey, HHS non-hesitancy comes from May–June 2021 estimates, and flu uptake measures the share of eligible Medicare enrollees who received a flu vaccine in 2017. Other sources provide cases, population, demographic features, travel flows, and adjacency. [NYT cases and masking](https://github.com/nytimes/covid-19-data) · [HHS estimates](https://data.cdc.gov/Vaccinations/Vaccine-Hesitancy-for-COVID-19-County-and-local-es/q9mh-h2tw) · [County Health Rankings](https://www.countyhealthrankings.org/health-data/methodology-and-sources/data-documentation/national-data-documentation-2010-2023) · [Census population](https://www.census.gov/data/tables/time-series/demo/popest/2010s-counties-total.html) · [CDC Social Vulnerability Index](https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html) · [GeoDS mobility](https://github.com/GeoDS/COVID19USFlows-WeeklyFlows) · [Census adjacency](https://www.census.gov/geographies/reference-files/2010/geo/county-adjacency.html)
+
+## How the tests work
+
+A paired sign test counts which side has the better result in each pair, leaving out ties. For allocation a pair is the same random seed under two plans. For prediction and forecasting, a pair is one jurisdiction scored two ways. For the border test, a pair is the two gaps summarized for one border. We use two-sided p-values and apply Holm correction within the allocation, prediction, and border test groups. The separate forecast comparison reports its unadjusted p-value. The sign tests tell us how consistently one side did better. The counts and errors show the size of the differences.
+
+## Reproduce the results
+
+Run from the repository root with Python 3.11 or newer. The final replay reads the prepared bundle directly.
 
 ```bash
 python -m pip install -e .
-python -m epidemic.data
-python -m epidemic.us_weekly_case_calibration
-python -m pytest tests/ -q
+python -m unittest discover -s tests -v
+python -m epidemic.final_study --diagnostics-only
+python -m epidemic.final_study
 ```
 
-That writes the shared inputs every experiment reads. Then run any script in
-`analysis/`, or one of the packaged experiments:
-
-```bash
-python analysis/stage3.py
-python -m epidemic.paired_tests
-python -m epidemic.state_resolution
-```
-
-Results in `outputs/` were produced with Python 3.12.11, numpy 2.2.6,
-scipy 1.16.2, pandas 2.3.2 and scikit-learn 1.7.2. Stochastic comparisons use
-common random numbers from fixed seeds (`TRIAL_SEED = 1049200`, 16 paired
-draws), so repeated runs of the same arm are bit-identical; the L-BFGS-B solves
-are deterministic given their starts, but the schedule depends on the iteration
-budget, which `analysis/item3_convergence.py` quantifies.
-
-## On the midterm headline
-
-The midterm reported a county predictor beating epidemic-only planning by
-**1.27%** (`results/summary.csv`). That figure does not
-survive scrutiny and the current record supersedes it three ways: it is not
-reproducible (cold starts give 1.21%-1.82% depending on the optimizer
-configuration), the gain is not distinguishable from a 51-number state lookup
-table once inference is clustered on states, and the responsiveness channel it
-attributes the gain to is an artifact of an undeclared percentile-rank
-transform. `results/` is retained because reproducing and then overturning that
-number is part of the result.
-
-## Data sources
-
-Every input is public. `python -m epidemic.data` fetches them and records each
-source URL with its sha256 in `data/raw/bootstrap_downloads.json`.
-
-- County COVID-19 reports and the July 2020 masking survey — [NYT data archive](https://github.com/nytimes/covid-19-data)
-- County populations — [Census population estimates](https://www.census.gov/programs-surveys/popest/data/data-sets.html)
-- Weekly county-to-county flows — [GeoDS mobility data](https://github.com/GeoDS/COVID19USFlows-WeeklyFlows)
-- Pre-pandemic county characteristics — [CDC Social Vulnerability Index](https://www.atsdr.cdc.gov/place-health/php/svi/)
-
-[Midterm archive with earlier code, results, and maps](https://github.com/yoshspider/epidemic-responsiveness-optimization/tree/02695ee)
+To regenerate the weekly proxy figure, install Matplotlib and run `python analysis/weekly_proxy_replay.py`. To download the public inputs and rebuild the calibration, run `python -m epidemic.data` followed by `python -m epidemic.us_weekly_case_calibration`. After calibration, `python -m epidemic.final_study --diagnostics-only --pack-inputs` rebuilds the portable data bundle. The additional validation scripts live in [analysis](analysis/) and write their tables to [outputs](outputs/). Start with [stage3.py](analysis/stage3.py) for the specification checks. Use `python -m epidemic.us_case_calibrated_proxy --target-baseline 3500000` for the original midpoint run.

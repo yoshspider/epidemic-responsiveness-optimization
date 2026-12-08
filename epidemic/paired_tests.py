@@ -58,8 +58,8 @@ from .replay_inputs import (
     uniform_draws,
 )
 
-ALPHA = .05
-POWER = .8
+ALPHA = 0.05
+POWER = 0.8
 MAX_EXACT = 22
 
 
@@ -89,11 +89,18 @@ def paired_t(treatment, control):
     statistic, p = stats.ttest_rel(control, treatment)
     sd = diff.std(ddof=1)
     half = stats.t.ppf(1 - ALPHA / 2, k - 1) * sd / np.sqrt(k)
-    return dict(test="paired_t", statistic=float(statistic), p_value=float(p),
-                mean_difference=float(diff.mean()), sd_difference=float(sd),
-                draws=k, degrees_of_freedom=k - 1,
-                ci_low=float(diff.mean() - half), ci_high=float(diff.mean() + half),
-                assumption="mean of the paired difference is approximately normal")
+    return dict(
+        test="paired_t",
+        statistic=float(statistic),
+        p_value=float(p),
+        mean_difference=float(diff.mean()),
+        sd_difference=float(sd),
+        draws=k,
+        degrees_of_freedom=k - 1,
+        ci_low=float(diff.mean() - half),
+        ci_high=float(diff.mean() + half),
+        assumption="mean of the paired difference is approximately normal",
+    )
 
 
 def wilcoxon(treatment, control):
@@ -106,13 +113,22 @@ def wilcoxon(treatment, control):
     """
     diff = _differences(treatment, control)
     if np.allclose(diff, 0):
-        return dict(test="wilcoxon", statistic=0., p_value=1., draws=len(diff),
-                    assumption="difference distribution is symmetric about its center",
-                    note="all paired differences are zero")
+        return dict(
+            test="wilcoxon",
+            statistic=0.0,
+            p_value=1.0,
+            draws=len(diff),
+            assumption="difference distribution is symmetric about its center",
+            note="all paired differences are zero",
+        )
     statistic, p = stats.wilcoxon(diff, zero_method="wilcox", alternative="two-sided")
-    return dict(test="wilcoxon", statistic=float(statistic), p_value=float(p),
-                draws=len(diff),
-                assumption="difference distribution is symmetric about its center")
+    return dict(
+        test="wilcoxon",
+        statistic=float(statistic),
+        p_value=float(p),
+        draws=len(diff),
+        assumption="difference distribution is symmetric about its center",
+    )
 
 
 def sign_test(treatment, control):
@@ -126,13 +142,25 @@ def sign_test(treatment, control):
     diff = _differences(treatment, control)
     nonzero = diff[diff != 0]
     if len(nonzero) == 0:
-        return dict(test="sign", statistic=0, p_value=1., draws=len(diff), ties=len(diff),
-                    assumption="each draw equally likely to favor either arm")
+        return dict(
+            test="sign",
+            statistic=0,
+            p_value=1.0,
+            draws=len(diff),
+            ties=len(diff),
+            assumption="each draw equally likely to favor either arm",
+        )
     wins = int((nonzero > 0).sum())
-    result = stats.binomtest(wins, len(nonzero), .5, alternative="two-sided")
-    return dict(test="sign", statistic=wins, trials=len(nonzero), p_value=float(result.pvalue),
-                draws=len(diff), ties=int(len(diff) - len(nonzero)),
-                assumption="each draw equally likely to favor either arm")
+    result = stats.binomtest(wins, len(nonzero), 0.5, alternative="two-sided")
+    return dict(
+        test="sign",
+        statistic=wins,
+        trials=len(nonzero),
+        p_value=float(result.pvalue),
+        draws=len(diff),
+        ties=int(len(diff) - len(nonzero)),
+        assumption="each draw equally likely to favor either arm",
+    )
 
 
 def sign_flip(treatment, control, seed=20201207, samples=200000):
@@ -159,15 +187,21 @@ def sign_flip(treatment, control, seed=20201207, samples=200000):
         draws_used = 1 << k
     else:
         rng = np.random.default_rng(seed)
-        signs = rng.choice([-1., 1.], size=(samples, k))
+        signs = rng.choice([-1.0, 1.0], size=(samples, k))
         means = (signs @ diff) / k
         exact = False
         draws_used = samples
     extreme = int((np.abs(means) >= observed - 1e-12).sum())
     p = extreme / draws_used if exact else (1 + extreme) / (1 + draws_used)
-    return dict(test="sign_flip", p_value=float(p), mean_difference=float(diff.mean()),
-                draws=k, enumerations=int(draws_used), exact=bool(exact),
-                assumption="sharp null of no effect on any realization (design-based)")
+    return dict(
+        test="sign_flip",
+        p_value=float(p),
+        mean_difference=float(diff.mean()),
+        draws=k,
+        enumerations=int(draws_used),
+        exact=bool(exact),
+        assumption="sharp null of no effect on any realization (design-based)",
+    )
 
 
 def equivalence(treatment, control, margin):
@@ -195,10 +229,18 @@ def equivalence(treatment, control, margin):
     p_lower = float(stats.t.sf(lower, k - 1))
     p_upper = float(stats.t.cdf(upper, k - 1))
     p = max(p_lower, p_upper)
-    return dict(test="tost_equivalence", margin=float(margin), p_value=p,
-                p_lower=p_lower, p_upper=p_upper, mean_difference=float(mean),
-                sd_difference=float(sd), draws=k, equivalent=bool(p < ALPHA),
-                assumption="normality, as for the paired t-test")
+    return dict(
+        test="tost_equivalence",
+        margin=float(margin),
+        p_value=p,
+        p_lower=p_lower,
+        p_upper=p_upper,
+        mean_difference=float(mean),
+        sd_difference=float(sd),
+        draws=k,
+        equivalent=bool(p < ALPHA),
+        assumption="normality, as for the paired t-test",
+    )
 
 
 def mdes(treatment, control, alpha=ALPHA, power=POWER):
@@ -216,12 +258,18 @@ def mdes(treatment, control, alpha=ALPHA, power=POWER):
     multiplier = stats.t.ppf(1 - alpha / 2, k - 1) + stats.t.ppf(power, k - 1)
     detectable = multiplier * sd / np.sqrt(k)
     observed = abs(diff.mean())
-    needed = (np.ceil((multiplier * sd / observed) ** 2) if observed > 0 else np.inf)
-    return dict(test="mdes", alpha=alpha, power=power, draws=k, sd_difference=float(sd),
-                detectable_difference=float(detectable),
-                observed_difference=float(diff.mean()),
-                draws_for_observed_effect=float(needed),
-                assumption="observed paired SD estimates the design's noise")
+    needed = np.ceil((multiplier * sd / observed) ** 2) if observed > 0 else np.inf
+    return dict(
+        test="mdes",
+        alpha=alpha,
+        power=power,
+        draws=k,
+        sd_difference=float(sd),
+        detectable_difference=float(detectable),
+        observed_difference=float(diff.mean()),
+        draws_for_observed_effect=float(needed),
+        assumption="observed paired SD estimates the design's noise",
+    )
 
 
 def randomization(observed_difference, null_differences):
@@ -242,16 +290,23 @@ def randomization(observed_difference, null_differences):
         raise ValueError("null_differences must hold at least two permutations")
     observed = float(observed_difference)
     count = int((null >= observed).sum())
-    return dict(test="randomization", p_value=float((1 + count) / (1 + len(null))),
-                observed_difference=observed, permutations=int(len(null)),
-                null_mean=float(null.mean()), null_sd=float(null.std(ddof=1)),
-                null_max=float(null.max()), at_or_above_observed=count,
-                percentile=float(100 * (null < observed).mean()),
-                assumption="permutations exchangeable under the no-information null")
+    return dict(
+        test="randomization",
+        p_value=float((1 + count) / (1 + len(null))),
+        observed_difference=observed,
+        permutations=int(len(null)),
+        null_mean=float(null.mean()),
+        null_sd=float(null.std(ddof=1)),
+        null_max=float(null.max()),
+        at_or_above_observed=count,
+        percentile=float(100 * (null < observed).mean()),
+        assumption="permutations exchangeable under the no-information null",
+    )
 
 
-def state_sign_flip_randomization(treatment, control, clusters=None, replicates=10000,
-                           seed=20201207):
+def state_sign_flip_randomization(
+    treatment, control, clusters=None, replicates=10000, seed=20201207
+):
     """Two-sided cluster-level sign-flip randomization test.
 
     Each cluster's mean difference is multiplied by an independent Rademacher
@@ -275,17 +330,19 @@ def state_sign_flip_randomization(treatment, control, clusters=None, replicates=
         units = diff.mean(axis=0)
         rng = np.random.default_rng(seed)
         observed = abs(diff.mean())
-        weights = rng.choice([-1., 1.], size=(replicates, len(units)))
+        weights = rng.choice([-1.0, 1.0], size=(replicates, len(units)))
         bootstrap = weights @ units / len(units)
         extreme = int((np.abs(bootstrap) >= observed - 1e-12).sum())
-        return dict(test="state_sign_flip_randomization",
-                    p_value=float((1 + extreme) / (1 + replicates)),
-                    replicates=int(replicates),
-                    mean_difference=float(diff.mean()),
-                    null_low=float(np.quantile(bootstrap, .025)),
-                    null_high=float(np.quantile(bootstrap, .975)),
-                    clusters=int(len(units)),
-                    assumption="cluster-level Rademacher weights exchange sign")
+        return dict(
+            test="state_sign_flip_randomization",
+            p_value=float((1 + extreme) / (1 + replicates)),
+            replicates=int(replicates),
+            mean_difference=float(diff.mean()),
+            null_low=float(np.quantile(bootstrap, 0.025)),
+            null_high=float(np.quantile(bootstrap, 0.975)),
+            clusters=int(len(units)),
+            assumption="cluster-level Rademacher weights exchange sign",
+        )
     diff = _differences(treatment, control)
     rng = np.random.default_rng(seed)
     if clusters is None:
@@ -294,22 +351,23 @@ def state_sign_flip_randomization(treatment, control, clusters=None, replicates=
         clusters = np.asarray(clusters)
         if clusters.ndim != 1 or len(clusters) != len(diff):
             raise ValueError("clusters must be one-dimensional with one value per paired draw")
-        units = np.array([diff[clusters == cluster].mean()
-                          for cluster in np.unique(clusters)])
+        units = np.array([diff[clusters == cluster].mean() for cluster in np.unique(clusters)])
     if len(units) < 2:
         raise ValueError("at least two cluster units are required")
     observed = abs(diff.mean())
-    weights = rng.choice([-1., 1.], size=(replicates, len(units)))
+    weights = rng.choice([-1.0, 1.0], size=(replicates, len(units)))
     bootstrap = weights @ units / len(units)
     extreme = int((np.abs(bootstrap) >= observed - 1e-12).sum())
-    return dict(test="state_sign_flip_randomization",
-                p_value=float((1 + extreme) / (1 + replicates)),
-                replicates=int(replicates),
-                mean_difference=float(diff.mean()),
-                null_low=float(np.quantile(bootstrap, .025)),
-                null_high=float(np.quantile(bootstrap, .975)),
-                clusters=int(len(units)),
-                assumption="cluster-level Rademacher weights exchange sign")
+    return dict(
+        test="state_sign_flip_randomization",
+        p_value=float((1 + extreme) / (1 + replicates)),
+        replicates=int(replicates),
+        mean_difference=float(diff.mean()),
+        null_low=float(np.quantile(bootstrap, 0.025)),
+        null_high=float(np.quantile(bootstrap, 0.975)),
+        clusters=int(len(units)),
+        assumption="cluster-level Rademacher weights exchange sign",
+    )
 
 
 def equivalence_bound(treatment, control, alpha=ALPHA):
@@ -326,14 +384,21 @@ def equivalence_bound(treatment, control, alpha=ALPHA):
     k = len(diff)
     half = stats.t.ppf(1 - alpha, k - 1) * diff.std(ddof=1) / np.sqrt(k)
     low, high = diff.mean() - half, diff.mean() + half
-    return dict(test="equivalence_bound", level=1 - 2 * alpha, draws=k,
-                mean_difference=float(diff.mean()), ci_low=float(low), ci_high=float(high),
-                bound=float(max(abs(low), abs(high))),
-                assumption="normality of the mean paired difference")
+    return dict(
+        test="equivalence_bound",
+        level=1 - 2 * alpha,
+        draws=k,
+        mean_difference=float(diff.mean()),
+        ci_low=float(low),
+        ci_high=float(high),
+        bound=float(max(abs(low), abs(high))),
+        assumption="normality of the mean paired difference",
+    )
 
 
-def clustered_equivalence(treatment, control, replicates=10000, seed=20201207,
-                          alpha=ALPHA, margins=()):
+def clustered_equivalence(
+    treatment, control, replicates=10000, seed=20201207, alpha=ALPHA, margins=()
+):
     """Cluster-robust equivalence bound, resampling clusters with replacement.
 
     ``treatment`` and ``control`` are (draws, clusters) arrays of outcomes
@@ -362,13 +427,20 @@ def clustered_equivalence(treatment, control, replicates=10000, seed=20201207,
     low, high = np.quantile(bootstrap, [alpha, 1 - alpha])
     spread = units.std(ddof=1) * np.sqrt(groups)
     half = stats.t.ppf(1 - alpha, groups - 1) * spread
-    record = dict(test="clustered_equivalence", level=1 - 2 * alpha, clusters=groups,
-                  replicates=int(replicates), total_difference=total,
-                  ci_low=float(low), ci_high=float(high),
-                  bound=float(max(abs(low), abs(high))),
-                  t_ci_low=float(total - half), t_ci_high=float(total + half),
-                  t_bound=float(max(abs(total - half), abs(total + half))),
-                  assumption="clusters exchangeable and resampled with replacement")
+    record = dict(
+        test="clustered_equivalence",
+        level=1 - 2 * alpha,
+        clusters=groups,
+        replicates=int(replicates),
+        total_difference=total,
+        ci_low=float(low),
+        ci_high=float(high),
+        bound=float(max(abs(low), abs(high))),
+        t_ci_low=float(total - half),
+        t_ci_high=float(total + half),
+        t_bound=float(max(abs(total - half), abs(total + half))),
+        assumption="clusters exchangeable and resampled with replacement",
+    )
     for margin in margins:
         inside = float(np.mean((bootstrap > -margin) & (bootstrap < margin)))
         record[f"equivalent_at_{margin:g}"] = bool(record["bound"] < margin)
@@ -378,9 +450,13 @@ def clustered_equivalence(treatment, control, replicates=10000, seed=20201207,
 
 def battery(treatment, control, *, margin=None, null_differences=None, label=""):
     """Run every applicable test on one contrast and return a list of records."""
-    results = [paired_t(treatment, control), wilcoxon(treatment, control),
-               sign_test(treatment, control), sign_flip(treatment, control),
-               mdes(treatment, control)]
+    results = [
+        paired_t(treatment, control),
+        wilcoxon(treatment, control),
+        sign_test(treatment, control),
+        sign_flip(treatment, control),
+        mdes(treatment, control),
+    ]
     if margin is not None:
         results.append(equivalence(treatment, control, margin))
     if null_differences is not None:
@@ -393,7 +469,7 @@ def battery(treatment, control, *, margin=None, null_differences=None, label="")
 
 def _optimize_scramble(truth, replay, seed, dose, epidemic_only):
     plan = planner(replay, ITERATIONS)
-    response = scramble(truth, seed, alignment=0.)
+    response = scramble(truth, seed, alignment=0.0)
     return plan(response, (epidemic_only,), dose=dose)
 
 
@@ -409,8 +485,16 @@ def _evaluate_schedule(schedule, truth, replay, state_index, seed_offset):
         weekly_beta = np.broadcast_to(np.asarray(replay.beta, dtype=float), (replay.weeks,))
         for day, (u_new, u_recovered) in enumerate(uniforms):
             week = day // 7
-            h = force(i, replay.n, truth, schedule[week], replay.matrices[week],
-                      weekly_beta[week], replay.mobility, "recipient")
+            h = force(
+                i,
+                replay.n,
+                truth,
+                schedule[week],
+                replay.matrices[week],
+                weekly_beta[week],
+                replay.mobility,
+                "recipient",
+            )
             new = binom.ppf(u_new, s, -np.expm1(-h)).astype(np.int64)
             recovered = binom.ppf(u_recovered, i, RECOVERY_PROBABILITY).astype(np.int64)
             s -= new
@@ -427,8 +511,7 @@ def main():
     # Each worker is a spawned process that re-imports numpy, scipy, pandas and
     # sklearn and receives its own copy of the replay, so the ceiling is memory,
     # not cores. Four is safe on a 16 GB machine; raise it if RAM allows.
-    parser.add_argument("--workers", type=int,
-                        default=min(4, os.cpu_count() or 1))
+    parser.add_argument("--workers", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--bootstrap-replicates", type=int, default=10000)
     parser.add_argument("--out", type=Path, default=Path("outputs/phase1_paired_tests"))
     args = parser.parse_args()
@@ -442,7 +525,7 @@ def main():
     dose = budget_for_target(replay, truth, args.target_baseline)
     plan = planner(replay, ITERATIONS)
 
-    flat = np.full(len(replay.n), .5)
+    flat = np.full(len(replay.n), 0.5)
     epidemic_only = plan(flat, dose=dose)
     state_mean = state_mean_response(truth, replay.n, replay.fips)
     state_plan = plan(state_mean, [epidemic_only], dose=dose)
@@ -464,8 +547,7 @@ def main():
     scrambled_plans = {}
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
         futures = {
-            executor.submit(_optimize_scramble, truth, replay, seed, dose, epidemic_only):
-            seed
+            executor.submit(_optimize_scramble, truth, replay, seed, dose, epidemic_only): seed
             for seed in scramble_seeds
         }
         for future in as_completed(futures):
@@ -477,7 +559,8 @@ def main():
                     f"a scramble worker died before finishing seed {seed}. This is "
                     f"almost always memory pressure: {args.workers} workers each hold "
                     f"their own copy of the replay. Rerun with fewer, e.g. "
-                    f"--workers 2.") from failure
+                    f"--workers 2."
+                ) from failure
 
     state_index = pd.factorize(np.asarray(replay.states))[0]
     records = []
@@ -486,11 +569,15 @@ def main():
     state_totals = {}
     for label, schedule in plans.items():
         infections, totals = _evaluate_schedule(schedule, truth, replay, state_index, 0)
-        records.append(pd.DataFrame({
-            "seed": range(TRIAL_SEED, TRIAL_SEED + DRAWS),
-            "policy": label,
-            "infections": infections,
-        }))
+        records.append(
+            pd.DataFrame(
+                {
+                    "seed": range(TRIAL_SEED, TRIAL_SEED + DRAWS),
+                    "policy": label,
+                    "infections": infections,
+                }
+            )
+        )
         state_records.append(pd.DataFrame(totals))
         state_totals[label] = totals
         results[label] = infections
@@ -498,8 +585,7 @@ def main():
     null_results = {}
     with ProcessPoolExecutor(max_workers=args.workers) as executor:
         futures = {
-            executor.submit(_evaluate_schedule, schedule, truth, replay, state_index, 0):
-            seed
+            executor.submit(_evaluate_schedule, schedule, truth, replay, state_index, 0): seed
             for seed, schedule in scrambled_plans.items()
         }
         for future in as_completed(futures):
@@ -510,55 +596,71 @@ def main():
     trials = pd.concat(records, ignore_index=True)
     wide = trials.pivot(index="seed", columns="policy", values="infections")
     summary = wide.mean().rename("mean_infections").rename_axis("policy").reset_index()
-    summary["fewer_than_epidemic_only_pct"] = (
-        100 * (1 - summary.mean_infections / summary.loc[
-            summary.policy == "epidemic_only", "mean_infections"].iloc[0])
+    summary["fewer_than_epidemic_only_pct"] = 100 * (
+        1
+        - summary.mean_infections
+        / summary.loc[summary.policy == "epidemic_only", "mean_infections"].iloc[0]
     )
 
     control = results["epidemic_only"]
     inference = []
-    margin = abs(summary.loc[
-        summary.policy == "exact_county_scores", "mean_infections"].iloc[0]
-                 - summary.loc[
-                     summary.policy == "epidemic_only", "mean_infections"].iloc[0])
-    null_diffs = np.asarray([
-        control.mean() - infections.mean()
-        for infections in null_results.values()
-    ])
+    margin = abs(
+        summary.loc[summary.policy == "exact_county_scores", "mean_infections"].iloc[0]
+        - summary.loc[summary.policy == "epidemic_only", "mean_infections"].iloc[0]
+    )
+    null_diffs = np.asarray(
+        [control.mean() - infections.mean() for infections in null_results.values()]
+    )
     for label in ("state_mean", "county_predictor", "exact_county_scores"):
-        inference.extend(battery(results[label], control,
-                                 margin=margin, null_differences=null_diffs,
-                                 label=label))
-        inference.append(state_sign_flip_randomization(
-            state_totals[label], state_totals["epidemic_only"],
-            replicates=args.bootstrap_replicates,
-            seed=20201207,
-        ) | {"contrast": label})
+        inference.extend(
+            battery(
+                results[label], control, margin=margin, null_differences=null_diffs, label=label
+            )
+        )
+        inference.append(
+            state_sign_flip_randomization(
+                state_totals[label],
+                state_totals["epidemic_only"],
+                replicates=args.bootstrap_replicates,
+                seed=20201207,
+            )
+            | {"contrast": label}
+        )
 
     args.out.mkdir(parents=True, exist_ok=True)
     summary.to_csv(args.out / "summary.csv", index=False)
     trials.to_csv(args.out / "trials.csv", index=False)
     pd.DataFrame(inference).to_json(args.out / "inference.json", orient="records", indent=2)
-    pd.DataFrame({
-        "seed": scramble_seeds,
-        "mean_infections": [null_results[seed].mean() for seed in scramble_seeds],
-    }).to_csv(args.out / "scrambled_controls.csv", index=False)
-    np.savez_compressed(args.out / "plans.npz", fips=replay.fips,
-                        epidemic_only=epidemic_only,
-                        state_mean=state_plan,
-                        county_predictor=county_predictor,
-                        exact_county_scores=exact)
-    (args.out / "manifest.json").write_text(json.dumps(dict(
-        counties=len(replay.n),
-        weekly_dose=dose,
-        target_baseline=args.target_baseline,
-        paired_draws=DRAWS,
-        scramble_seeds=scramble_seeds,
-        scramble_alignment=0.,
-        bootstrap_replicates=args.bootstrap_replicates,
-        wild_cluster_units="states",
-        calibration_overlap=True,
-    ), indent=2))
+    pd.DataFrame(
+        {
+            "seed": scramble_seeds,
+            "mean_infections": [null_results[seed].mean() for seed in scramble_seeds],
+        }
+    ).to_csv(args.out / "scrambled_controls.csv", index=False)
+    np.savez_compressed(
+        args.out / "plans.npz",
+        fips=replay.fips,
+        epidemic_only=epidemic_only,
+        state_mean=state_plan,
+        county_predictor=county_predictor,
+        exact_county_scores=exact,
+    )
+    (args.out / "manifest.json").write_text(
+        json.dumps(
+            dict(
+                counties=len(replay.n),
+                weekly_dose=dose,
+                target_baseline=args.target_baseline,
+                paired_draws=DRAWS,
+                scramble_seeds=scramble_seeds,
+                scramble_alignment=0.0,
+                bootstrap_replicates=args.bootstrap_replicates,
+                wild_cluster_units="states",
+                calibration_overlap=True,
+            ),
+            indent=2,
+        )
+    )
     print(summary.to_string(index=False))
 
 

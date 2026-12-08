@@ -79,20 +79,27 @@ def aggregate_counties(replay):
         state_matrix = (inverse @ weighted @ matrix @ a.T).tocsr()
         rows = np.asarray(state_matrix.sum(axis=1)).ravel()
         if not np.allclose(rows[rows > 0], 1, atol=1e-6):
-            state_matrix = sparse.diags(
-                np.divide(1, rows, out=np.zeros_like(rows), where=rows > 0)
-            ) @ state_matrix
+            state_matrix = (
+                sparse.diags(np.divide(1, rows, out=np.zeros_like(rows), where=rows > 0))
+                @ state_matrix
+            )
         matrices.append(state_matrix.tocsr())
     # np.zeros, not np.empty: an uninitialized placeholder means a caller that
     # forgets refit_weekly_beta runs on whatever was in that memory, silently.
     # Zeros instead produce an obviously dead epidemic.
-    return StateReplay(n=n, s=s, i=i, states=list(codes),
-                       county_index=labels, matrices=matrices,
-                       beta=np.zeros(len(matrices)), mobility=replay.mobility)
+    return StateReplay(
+        n=n,
+        s=s,
+        i=i,
+        states=list(codes),
+        county_index=labels,
+        matrices=matrices,
+        beta=np.zeros(len(matrices)),
+        mobility=replay.mobility,
+    )
 
 
-def refit_weekly_beta(state_replay,
-                      reports=Path("data/transformed/nyt_daily_reports.csv")):
+def refit_weekly_beta(state_replay, reports=Path("data/transformed/nyt_daily_reports.csv")):
     reports = pd.read_csv(reports, dtype={"fips": str}, parse_dates=["date"])
     s = state_replay.s.copy()
     i = state_replay.i.copy()
@@ -108,17 +115,19 @@ def refit_weekly_beta(state_replay,
             & reports.reported_incidence.ge(0)
         ].copy()
         week_reports["state"] = week_reports.fips.str[:2]
-        target = week_reports.assign(
-            state=week_reports.fips.str[:2]
-        ).groupby("state").reported_incidence.sum().reindex(
-            state_replay.states, fill_value=0
-        ).sum()
+        target = (
+            week_reports.assign(state=week_reports.fips.str[:2])
+            .groupby("state")
+            .reported_incidence.sum()
+            .reindex(state_replay.states, fill_value=0)
+            .sum()
+        )
         matrix = state_replay.matrices[week]
 
         def forecast(rate):
             susceptible = s.copy()
             infected = i.copy()
-            total_new = 0.
+            total_new = 0.0
             for _ in range(7):
                 prevalence = infected / state_replay.n
                 hazard = rate * (
@@ -151,8 +160,7 @@ def refit_weekly_beta(state_replay,
 
 
 def state_truth(truth, replay, state_replay):
-    numerator = np.bincount(state_replay.county_index,
-                            weights=np.asarray(truth) * replay.n)
+    numerator = np.bincount(state_replay.county_index, weights=np.asarray(truth) * replay.n)
     denominator = np.bincount(state_replay.county_index, weights=replay.n)
     return numerator / denominator
 
@@ -167,9 +175,16 @@ def simulate_state(schedule, truth, state_replay, seed):
     uniforms = np.maximum(uniforms, np.finfo(float).tiny)
     for day, (u_new, u_recovered) in enumerate(uniforms):
         week = day // 7
-        h = force(i, state_replay.n, truth, schedule[week],
-                  state_replay.matrices[week], state_replay.beta[week],
-                  state_replay.mobility, "recipient")
+        h = force(
+            i,
+            state_replay.n,
+            truth,
+            schedule[week],
+            state_replay.matrices[week],
+            state_replay.beta[week],
+            state_replay.mobility,
+            "recipient",
+        )
         new = binom.ppf(u_new, s, -np.expm1(-h)).astype(np.int64)
         recovered = binom.ppf(u_recovered, i, RECOVERY_PROBABILITY).astype(np.int64)
         s -= new
@@ -190,7 +205,7 @@ def main():
 
     dose = budget_for_target(replay, truth_county, args.target_baseline)
     state_plan = planner(state_replay, ITERATIONS)
-    flat = np.full(len(state_replay.n), .5)
+    flat = np.full(len(state_replay.n), 0.5)
     epidemic_state = state_plan(flat, dose=dose)
     truth_state_plan = state_plan(truth_state, [epidemic_state], dose=dose)
     np.testing.assert_allclose(
@@ -208,26 +223,30 @@ def main():
     ):
         infections = []
         for seed in range(TRIAL_SEED, TRIAL_SEED + DRAWS):
-            infections.append(simulate(
-                schedule, truth_county, replay, uniform_draws(replay, seed)
-            ))
-        records.append(pd.DataFrame({
-            "seed": range(TRIAL_SEED, TRIAL_SEED + DRAWS),
-            "policy": label,
-            "infections": infections,
-        }))
+            infections.append(simulate(schedule, truth_county, replay, uniform_draws(replay, seed)))
+        records.append(
+            pd.DataFrame(
+                {
+                    "seed": range(TRIAL_SEED, TRIAL_SEED + DRAWS),
+                    "policy": label,
+                    "infections": infections,
+                }
+            )
+        )
 
         state_trials = []
         state_schedule = epidemic_state if label.startswith("epidemic") else truth_state_plan
         for seed in range(TRIAL_SEED, TRIAL_SEED + DRAWS):
-            state_trials.append(simulate_state(
-                state_schedule, truth_state, state_replay, seed
-            ))
-        records.append(pd.DataFrame({
-            "seed": range(TRIAL_SEED, TRIAL_SEED + DRAWS),
-            "policy": f"{label}_direct_state",
-            "infections": state_trials,
-        }))
+            state_trials.append(simulate_state(state_schedule, truth_state, state_replay, seed))
+        records.append(
+            pd.DataFrame(
+                {
+                    "seed": range(TRIAL_SEED, TRIAL_SEED + DRAWS),
+                    "policy": f"{label}_direct_state",
+                    "infections": state_trials,
+                }
+            )
+        )
 
     trials = pd.concat(records, ignore_index=True)
     summary = trials.groupby("policy").infections.mean().rename("mean_infections").reset_index()
@@ -242,17 +261,22 @@ def main():
         county_epidemic=county_epidemic,
         county_responsiveness=county_truth,
     )
-    (args.out / "manifest.json").write_text(json.dumps(dict(
-        states=len(state_replay.n),
-        counties=len(replay.n),
-        weekly_dose=dose,
-        target_baseline=args.target_baseline,
-        weekly_beta=state_replay.beta.tolist(),
-        mobility_share=state_replay.mobility,
-        paired_draws=DRAWS,
-        aggregation="A.T @ M @ A, row-normalized",
-        truth="population-weighted state mean of county masking ranks",
-    ), indent=2))
+    (args.out / "manifest.json").write_text(
+        json.dumps(
+            dict(
+                states=len(state_replay.n),
+                counties=len(replay.n),
+                weekly_dose=dose,
+                target_baseline=args.target_baseline,
+                weekly_beta=state_replay.beta.tolist(),
+                mobility_share=state_replay.mobility,
+                paired_draws=DRAWS,
+                aggregation="A.T @ M @ A, row-normalized",
+                truth="population-weighted state mean of county masking ranks",
+            ),
+            indent=2,
+        )
+    )
     print(summary.to_string(index=False))
 
 
