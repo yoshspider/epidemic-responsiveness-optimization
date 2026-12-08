@@ -48,6 +48,46 @@
     },
     {
       "weekly_dose": 0.2,
+      "daily_beta": "0.4"
+    },
+    {
+      "weekly_dose": 0.2,
+      "daily_beta": "0.6"
+    },
+    {
+      "weekly_dose": 0.2,
+      "daily_beta": "0.8"
+    },
+    {
+      "weekly_dose": 0.4,
+      "daily_beta": "0.2"
+    },
+    {
+      "weekly_dose": 0.4,
+      "daily_beta": "0.4"
+    },
+    {
+      "weekly_dose": 0.4,
+      "daily_beta": "0.6"
+    },
+    {
+      "weekly_dose": 0.4,
+      "daily_beta": "0.8"
+    },
+    {
+      "weekly_dose": 0.6,
+      "daily_beta": "0.2"
+    },
+    {
+      "weekly_dose": 0.6,
+      "daily_beta": "0.4"
+    },
+    {
+      "weekly_dose": 0.6,
+      "daily_beta": "0.6"
+    },
+    {
+      "weekly_dose": 0.6,
       "daily_beta": "0.8"
     },
     {
@@ -56,10 +96,20 @@
     },
     {
       "weekly_dose": 0.8,
+      "daily_beta": "0.4"
+    },
+    {
+      "weekly_dose": 0.8,
+      "daily_beta": "0.6"
+    },
+    {
+      "weekly_dose": 0.8,
       "daily_beta": "0.8"
     }
   ],
-  "high_transmission_start": "Lift the statewide SIR schedule under the planner's information to the feasible county dose set.",
+  "high_transmission_start": "At fixed beta 0.6 and 0.8, lift the statewide SIR schedule under the planner's information to the feasible county dose set.",
+  "reported_eligible_cases": 6995303,
+  "modeled_no_added_intervention": 7027919.190899161,
   "software": {
     "numpy": "2.5.5",
     "pandas": "3.1.2",

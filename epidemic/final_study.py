@@ -18,7 +18,8 @@ from .us_case_calibrated_proxy import CALIBRATION, predict, simulate
 OUT = Path("results/final_study")
 MECHANISM = "recipient"
 BUNDLE = Path("data/replay-inputs.zip")
-SCENARIOS = [(.2, "calibrated"), *product((.2, .8), ("0.2", "0.8"))]
+LEVELS = (.2, .4, .6, .8)
+SCENARIOS = [(.2, "calibrated"), *product(LEVELS, map(str, LEVELS))]
 FEATURES = ["E_PCI", "EP_POV", "EP_UNEMP", "EP_NOHSDP", "EP_AGE65", "EP_DISABL",
             "EP_SNGPNT", "EP_LIMENG", "EP_NOVEH", "EP_UNINSUR", "AREA_SQMI"]
 MATCH_FEATURES = ["EP_POV", "EP_AGE65", "EP_MINRTY", "EP_UNEMP", "EP_NOHSDP",
@@ -287,7 +288,7 @@ def allocation_check(targets, features, common, n, s, i, matrices,
 
         # Saturated epidemics can trap the fine-scale solver near a flat objective.
         # The state-derived starts are feasible county schedules at the same budget.
-        stress = rate == "0.8"
+        stress = rate in {"0.6", "0.8"}
         baseline = plan(reference, [state_plan(reference)] if stress else ())
         for name, truth in targets.items():
             statewide = state_plan(predictions[name]) if stress or name == "masking" else None
@@ -308,7 +309,30 @@ def allocation_check(targets, features, common, n, s, i, matrices,
             print(f"Completed {name}, dose {budget}, beta {rate}", flush=True)
         trials = pd.DataFrame(trial_rows)
         trials.to_csv(OUT / "allocation_trials.csv", index=False)
+        summarize_infections(trials).to_csv(OUT / "infection_totals.csv", index=False)
         summarize_allocations(trials).to_csv(OUT / "allocation_tests.csv", index=False)
+
+
+def summarize_infections(trials):
+    """Absolute simulated infection totals for each planner and scenario."""
+    keys = ["budget", "beta", "proxy", "planner"]
+    return trials.groupby(keys, sort=False).infections.agg(
+        draws="size", mean_infections="mean", sd_infections="std",
+        minimum_infections="min", maximum_infections="max"
+    ).reset_index()
+
+
+def case_counts(weekly_fit):
+    """Expose historical observations and calibrated no-added-intervention totals."""
+    columns = {
+        "week": "week_start",
+        "observed": "nyt_reported_eligible_cases",
+        "fitted": "modeled_no_added_intervention_on_eligible_county_days",
+        "modeled_all_counties": "modeled_no_added_intervention_all_counties",
+    }
+    return weekly_fit.loc[:, list(columns)].rename(columns=columns).astype(
+        {"nyt_reported_eligible_cases": int}
+    )
 
 
 def summarize_allocations(trials):
@@ -426,6 +450,7 @@ def main():
                 aligned = pd.read_csv(handle, dtype={"fips": str}, float_precision="round_trip")
             aligned = indexed(aligned, "fips")
     n, s, i, codes, matrices, continuous_fit, weekly_fit = replay
+    case_counts(weekly_fit).to_csv(OUT / "reported_cases.csv", index=False, float_format="%.6f")
     if len(np.unique(codes)) != len(codes) or not np.isfinite(n).all() or not (
             (n > 0) & (s >= 0) & (i >= 0) & (s + i <= n)).all():
         raise ValueError("Invalid initial replay counts or duplicate county keys")
@@ -470,8 +495,10 @@ def main():
                     missing_proxy="neutral 0.5 in all worlds outside the common observed set",
                     allocation_scenarios=[dict(weekly_dose=dose, daily_beta=beta)
                                           for dose, beta in SCENARIOS],
-                    high_transmission_start="Lift the statewide SIR schedule under the planner's "
-                                            "information to the feasible county dose set.",
+                    high_transmission_start="At fixed beta 0.6 and 0.8, lift the statewide SIR schedule "
+                                            "under the planner's information to the feasible county dose set.",
+                    reported_eligible_cases=int(weekly_fit.observed.sum()),
+                    modeled_no_added_intervention=float(weekly_fit.modeled_all_counties.sum()),
                     software={name: version(name) for name in
                               ("numpy", "pandas", "scipy", "scikit-learn")})
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2))

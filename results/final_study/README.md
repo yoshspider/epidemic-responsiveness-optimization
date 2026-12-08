@@ -37,7 +37,7 @@ Five folds hold out entire states. In each fold the pipeline fits imputation med
 
 All four use the **exact two-sided sign test**. Ties are removed. Under the null, positive and negative differences are equally likely, so the number of positive signs follows Binomial(n, 0.5), where n is the number of non-tied pairs. The two-sided p-value doubles the smaller binomial tail, capped at 1. For example, 16 wins and zero losses gives 2 × (0.5)^16 = 0.00003052 before adjustment.
 
-We use Holm's adjustment separately across allocation contrasts, across the three prediction tests, and across the three border tests. The one forecast-resolution test is reported without a multiple-testing adjustment. Within a family, sort the raw p-values from smallest to largest, multiply them by the number of tests still under consideration, then enforce nondecreasing adjusted values capped at 1.
+We use Holm's adjustment separately across allocation contrasts, across the three prediction tests, and across the three border tests. The one forecast-resolution test is reported without a multiple-testing adjustment. The expanded allocation family contains 170 contrasts. The sign test treats different units within a test as independent. Shared geography and common training data can make the state-based p-values approximate, so read them alongside their effect sizes. Within a family, sort the raw p-values from smallest to largest, multiply them by the number of tests still under consideration, then enforce nondecreasing adjusted values capped at 1.
 
 The allocation tests quantify consistency across simulated randomness under the fitted model. A small p-value can accompany a small practical effect, so report the absolute difference and the percentage alongside it. The observational border comparison tests for state-linked gaps in the proxies. It cannot isolate a causal policy effect.
 
@@ -49,28 +49,42 @@ The allocation tests quantify consistency across simulated randomness under the 
 | COVID-19 vaccine non-hesitancy | 1.17% | 4.66% | 25% |
 | Medicare flu vaccine uptake | 1.88% | 6.19% | 30% |
 
-Each entry is the reduction in mean modeled infections relative to epidemic-only allocation under the same assumed response and calibrated weekly transmission rates. The weekly mean dose is 0.2. Both planners improved on epidemic-only planning in all 16 paired draws for each proxy (adjusted p = 0.0015). The new comparisons also use fixed per-day transmission coefficients of 0.2 and 0.8, crossed with weekly doses of 0.2 and 0.8. The 0.8 transmission coefficient is a stress test far above the fitted fall 2020 range of 0.127-0.181 per day. At 0.8, the county optimizer also considers the feasible schedule produced by the statewide SIR under the same information and budget. The original initialization could stop at a worse solution than this feasible schedule. The study still uses the same optimization objective and paired simulation draws.
+Each entry is the reduction in mean modeled infections relative to epidemic-only allocation under the same assumed response and calibrated weekly transmission rates. The weekly mean dose is 0.2. Both planners improved on epidemic-only planning in all 16 paired draws for each proxy (adjusted p = 0.0052). The sensitivity analysis crosses weekly doses and daily transmission coefficients of 0.2, 0.4, 0.6, and 0.8. The fixed rates are stress tests above the fitted fall 2020 range of 0.127-0.181 per day. At transmission 0.6 and 0.8, the county optimizer also considers a feasible statewide starting schedule under the same information and budget. This addresses a documented poor local solution at high transmission. The model, budget, and paired draws are the same.
 
 Ridge uses population, density, and 2018 CDC Social Vulnerability Index characteristics. Five folds hold out entire states. Held-out mean absolute error on the response-rank scale fell from about 0.25 with the constant baseline to 0.207 for masking, 0.210 for non-hesitancy, and 0.186 for flu uptake. The state-paired improvements passed the Holm-adjusted two-sided sign tests for all three proxies. These tests measure how well the model predicts the observed proxies. The allocation tests separately measure whether those predictions improve the simulated planning outcome. [Prediction tests](prediction_tests.csv) · [Paired allocation tests](allocation_tests.csv) · [Trial-level infections](allocation_trials.csv)
 
 ## Budget and transmission sensitivity
 
-The cells show the demographic predictor and exact-score reductions in mean modeled infections, respectively. Positive percentages favor the planner over epidemic-only allocation within that proxy's replay.
+Each cell shows the reduction in modeled infections versus epidemic-only planning for the demographic predictor and the exact-score planner, in that order. The reference model and assumed responsiveness are held fixed within a comparison.
 
-| Weekly dose | Daily transmission coefficient | July masking | COVID non-hesitancy | Flu uptake |
+| Weekly dose | Daily transmission | July masking | COVID non-hesitancy | Medicare flu uptake |
 | ---: | ---: | ---: | ---: | ---: |
 | 0.2 | 0.2 | 2.57% / 7.93% | 1.48% / 6.30% | 2.45% / 8.47% |
+| 0.2 | 0.4 | 2.61% / 3.32% | 2.33% / 3.26% | 1.11% / 2.71% |
+| 0.2 | 0.6 | 6.42% / 6.47% | 6.50% / 6.68% | -1.32% / 3.41% |
 | 0.2 | 0.8 | 6.76% / 6.81% | 6.40% / 6.47% | 1.23% / 4.66% |
+| 0.4 | 0.2 | 5.73% / 13.49% | 4.86% / 12.45% | 0.98% / 9.66% |
+| 0.4 | 0.4 | 7.65% / 10.77% | 5.92% / 9.50% | 4.17% / 7.82% |
+| 0.4 | 0.6 | 3.15% / 3.19% | 3.21% / 3.65% | -3.20% / 6.46% |
+| 0.4 | 0.8 | 9.74% / 9.74% | 9.83% / 9.86% | 2.74% / 9.92% |
+| 0.6 | 0.2 | 9.53% / 22.50% | 10.16% / 23.59% | 0.96% / 13.22% |
+| 0.6 | 0.4 | 11.12% / 16.86% | 8.08% / 14.21% | 5.85% / 11.54% |
+| 0.6 | 0.6 | 11.74% / 11.97% | 7.04% / 15.54% | -3.47% / 9.41% |
+| 0.6 | 0.8 | 4.99% / 7.20% | 12.00% / 12.07% | 1.35% / 11.00% |
 | 0.8 | 0.2 | 13.30% / 31.37% | 15.27% / 34.41% | 1.31% / 17.02% |
+| 0.8 | 0.4 | 28.06% / 31.75% | 3.78% / 26.59% | 7.05% / 17.58% |
+| 0.8 | 0.6 | 16.72% / 18.78% | 16.25% / 18.64% | 1.62% / 15.81% |
 | 0.8 | 0.8 | 0.33% / 12.00% | 8.78% / 14.23% | 2.66% / 12.59% |
 
-The paired p-values and the signs of the individual runs are in the [allocation tests](allocation_tests.csv). At dose 0.2 and transmission 0.8, exact masking scores improved on the demographic predictor by only 0.054%, even though the effect had the same sign in all 16 runs.
+Across the calibrated replay and fixed-rate grid, 170 of 170 allocation contrasts had Holm-adjusted p below 0.05. A small p-value can indicate a consistent increase as well as a consistent reduction. For example, at dose 0.6 and transmission 0.6, the flu-uptake predictor increased modeled infections by 3.47%, while exact flu scores reduced them by 9.41%.
+
+[Absolute infection totals by planner](infection_totals.csv) · [All allocation tests](allocation_tests.csv) · [All 2,720 individual trial totals](allocation_trials.csv)
 
 ## Does state aggregation matter?
 
 In the four-week chronological holdout, state-level incidence forecasts from the aggregated county model and the statewide SIR had mean absolute errors of **20.78 and 20.81 cases per 100,000 people per day**. The state-paired sign test gave **p = 0.755** across 41 states or state-equivalent jurisdictions with full coverage of the scoring window. Each weekly forecast starts from the same reports available before that week. Both models use the transmission specification fitted on the first eight weeks, and forecast errors are scored on shared county reporting support. The state SIR preserves county mobility folded into state-to-state exposure, including within-state flow.
 
-A separate planning comparison uses July masking and the same demographic county predictions for both resolutions. The statewide SIR plans one dose per resident within each state using population-weighted predictions. Both policies are evaluated in the same county simulator. Under calibrated transmission and weekly dose 0.2, the county plan produced **8.97% fewer modeled infections** than the statewide plan (222,710 on average, adjusted p = 0.0015). This comparison uses masking and evaluates allocation within the county simulator. [Forecast errors by state](state_errors.csv) · [Paired allocation tests](allocation_tests.csv)
+A separate planning comparison uses July masking and the same demographic county predictions for both resolutions. The statewide SIR plans one dose per resident within each state using population-weighted predictions. Both policies are evaluated in the same county simulator. Under calibrated transmission and weekly dose 0.2, the county plan produced **8.97% fewer modeled infections** than the statewide plan (222,710 on average, adjusted p = 0.0052). This comparison uses masking and evaluates allocation within the county simulator. [Forecast errors by state](state_errors.csv) · [Paired allocation tests](allocation_tests.csv)
 
 ## Do matched counties differ across state lines?
 
@@ -108,11 +122,11 @@ The tables report two-sided paired sign tests. Allocation compares matched simul
 
 ![Modeled gains and holdout prediction errors](figures/responsiveness.png)
 
-| Proxy | Epidemic-only mean infections | Predictor mean infections | Exact-score mean infections | Predictor/exact improvement, paired wins | Raw p | Holm p |
+| Proxy | Epidemic-only mean infections | Predictor mean infections | Exact-score mean infections | Wins versus baseline, ridge / exact | Raw p, ridge / exact | Holm p, ridge / exact |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| July masking | 2,301,196 | 2,258,746 | 2,168,269 | 16/16, 16/16 | 3.05176e-05 | 0.00152588 |
-| COVID non-hesitancy | 2,558,098 | 2,528,286 | 2,438,983 | 16/16, 16/16 | 3.05176e-05 | 0.00152588 |
-| Medicare flu uptake | 2,417,929 | 2,372,545 | 2,268,185 | 16/16, 16/16 | 3.05176e-05 | 0.00152588 |
+| July masking | 2,301,196 | 2,258,746 | 2,168,269 | 16/16, 16/16 | 3.05176e-05 / 3.05176e-05 | 0.00518799 / 0.00518799 |
+| COVID non-hesitancy | 2,558,098 | 2,528,286 | 2,438,983 | 16/16, 16/16 | 3.05176e-05 / 3.05176e-05 | 0.00518799 / 0.00518799 |
+| Medicare flu uptake | 2,417,929 | 2,372,545 | 2,268,185 | 16/16, 16/16 | 3.05176e-05 / 3.05176e-05 | 0.00518799 / 0.00518799 |
 
 | Proxy | Constant MAE | Predictor MAE | Better jurisdictions | Raw p | Holm p |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -124,7 +138,7 @@ The tables report two-sided paired sign tests. Allocation compares matched simul
 
 ![Four budget and transmission comparisons](figures/sensitivity.png)
 
-[All 50 allocation tests, including exact versus demographic and county versus statewide](allocation_tests.csv) · [All 800 trial-level infection totals](allocation_trials.csv)
+[All 170 allocation tests](allocation_tests.csv) · [Absolute modeled infection totals by planner](infection_totals.csv) · [All 2,720 trial-level totals](allocation_trials.csv)
 
 ### Geographic resolution
 
@@ -133,11 +147,23 @@ The tables report two-sided paired sign tests. Allocation compares matched simul
 | Test | Effect | Positive pairs | Raw p | Holm p |
 | --- | ---: | ---: | ---: | ---: |
 | County vs statewide forecast | 20.78 vs 20.81 MAE | 22/41 | 0.75523 | One test |
-| County vs statewide allocation, dose 0.2, transmission calibrated | 8.97% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
-| County vs statewide allocation, dose 0.2, transmission 0.2 | 13.00% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
-| County vs statewide allocation, dose 0.2, transmission 0.8 | 1.16% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
-| County vs statewide allocation, dose 0.8, transmission 0.2 | 16.49% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
-| County vs statewide allocation, dose 0.8, transmission 0.8 | 4.95% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
+| County vs statewide allocation, dose 0.2, transmission calibrated | 8.97% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.2, transmission 0.2 | 13.00% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.2, transmission 0.4 | 3.17% more infections | 0/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.2, transmission 0.6 | 0.13% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.2, transmission 0.8 | 1.16% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.4, transmission 0.2 | 14.99% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.4, transmission 0.4 | 4.46% more infections | 0/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.4, transmission 0.6 | 0.14% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.4, transmission 0.8 | 0.04% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.6, transmission 0.2 | 15.84% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.6, transmission 0.4 | 9.20% more infections | 0/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.6, transmission 0.6 | 1.73% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.6, transmission 0.8 | 0.04% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.8, transmission 0.2 | 16.49% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.8, transmission 0.4 | 1.05% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.8, transmission 0.6 | 0.40% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
+| County vs statewide allocation, dose 0.8, transmission 0.8 | 4.95% fewer infections | 16/16 | 3.05176e-05 | 0.00518799 |
 
 [State-by-state forecast errors](state_errors.csv)
 
