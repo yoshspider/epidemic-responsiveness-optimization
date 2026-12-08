@@ -41,65 +41,75 @@ def download(url, destination):
     temp = destination.with_suffix(destination.suffix + ".part")
     digest = hashlib.sha256()
     size = 0
-    next_progress = 256*1024*1024
-    with urlopen(Request(url, headers={"User-Agent":"EpidemicResearch/0.1"}), timeout=120) as response, temp.open("wb") as out:
-        while block := response.read(1024*1024):
+    next_progress = 256 * 1024 * 1024
+    with (
+        urlopen(
+            Request(url, headers={"User-Agent": "EpidemicResearch/0.1"}), timeout=120
+        ) as response,
+        temp.open("wb") as out,
+    ):
+        while block := response.read(1024 * 1024):
             size += len(block)
             digest.update(block)
             out.write(block)
-            if size>=next_progress:
-                print(f"{destination.name}: {size/(1024**3):.2f} GiB downloaded",flush=True)
-                next_progress+=256*1024*1024
+            if size >= next_progress:
+                print(f"{destination.name}: {size / (1024**3):.2f} GiB downloaded", flush=True)
+                next_progress += 256 * 1024 * 1024
     temp.replace(destination)
-    return {"url":url,"path":str(destination),"bytes":size,"sha256":digest.hexdigest(),
-            "retrieved_utc":datetime.now(timezone.utc).isoformat()}
+    return {
+        "url": url,
+        "path": str(destination),
+        "bytes": size,
+        "sha256": digest.hexdigest(),
+        "retrieved_utc": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 def nyt_daily(frame):
-    frame=frame.copy()
-    audit={"raw_rows":len(frame),"missing_fips_rows":int(frame.fips.isna().sum())}
-    frame=frame[frame.fips.notna()].copy()
-    frame["fips"]=fips(frame.fips)
-    frame["date"]=pd.to_datetime(frame.date,errors="raise")
-    if frame.duplicated(["fips","date"]).any():
+    frame = frame.copy()
+    audit = {"raw_rows": len(frame), "missing_fips_rows": int(frame.fips.isna().sum())}
+    frame = frame[frame.fips.notna()].copy()
+    frame["fips"] = fips(frame.fips)
+    frame["date"] = pd.to_datetime(frame.date, errors="raise")
+    if frame.duplicated(["fips", "date"]).any():
         raise ValueError("Duplicate NYT county dates")
-    frame=frame.sort_values(["fips","date"])
-    delta=frame.groupby("fips").cases.diff()
-    delta=delta.fillna(frame.cases)
-    gaps=frame.groupby("fips").date.diff().dt.days
-    frame["reported_incidence"]=delta
-    frame["negative_revision"]=delta<0
-    frame["date_gap"]=gaps.fillna(1)!=1
-    audit["negative_revision_rows"]=int(frame.negative_revision.sum())
-    audit["non_daily_gap_rows"]=int(frame.date_gap.sum())
+    frame = frame.sort_values(["fips", "date"])
+    delta = frame.groupby("fips").cases.diff()
+    delta = delta.fillna(frame.cases)
+    gaps = frame.groupby("fips").date.diff().dt.days
+    frame["reported_incidence"] = delta
+    frame["negative_revision"] = delta < 0
+    frame["date_gap"] = gaps.fillna(1) != 1
+    audit["negative_revision_rows"] = int(frame.negative_revision.sum())
+    audit["non_daily_gap_rows"] = int(frame.date_gap.sum())
     # Negative reports remain flagged; no silent clipping or inferred infections.
-    return frame,audit
+    return frame, audit
 
 
 def census_population(frame, year=2019):
-    frame=frame[frame.SUMLEV.astype(str).str.zfill(3)=="050"].copy()
-    frame["fips"]=frame.STATE.astype(str).str.zfill(2)+frame.COUNTY.astype(str).str.zfill(3)
-    frame["population"]=pd.to_numeric(frame[f"POPESTIMATE{year}"],errors="raise")
-    if frame.fips.duplicated().any() or (frame.population<=0).any():
+    frame = frame[frame.SUMLEV.astype(str).str.zfill(3) == "050"].copy()
+    frame["fips"] = frame.STATE.astype(str).str.zfill(2) + frame.COUNTY.astype(str).str.zfill(3)
+    frame["population"] = pd.to_numeric(frame[f"POPESTIMATE{year}"], errors="raise")
+    if frame.fips.duplicated().any() or (frame.population <= 0).any():
         raise ValueError("Invalid Census populations")
-    return frame[["fips","STNAME","CTYNAME","population"]]
+    return frame[["fips", "STNAME", "CTYNAME", "population"]]
 
 
 def download_mobility(date):
-    stamp = date.strftime('%Y_%m_%d')
+    stamp = date.strftime("%Y_%m_%d")
     folder = RAW / "midterm_mobility"
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder/(stamp+'.csv')
-    meta = path.with_suffix('.json')
+    path = folder / (stamp + ".csv")
+    meta = path.with_suffix(".json")
     if path.exists():
         return
-    url = f'https://raw.githubusercontent.com/GeoDS/COVID19USFlows-WeeklyFlows/master/weekly_flows/county2county/weekly_county2county_{stamp}.csv'
+    url = f"https://raw.githubusercontent.com/GeoDS/COVID19USFlows-WeeklyFlows/master/weekly_flows/county2county/weekly_county2county_{stamp}.csv"
     record = download(url, path)
     check = pd.read_csv(path, nrows=2)
-    if not {'geoid_o','geoid_d','pop_flows'}.issubset(check):
-        raise ValueError('Unexpected mobility source schema')
+    if not {"geoid_o", "geoid_d", "pop_flows"}.issubset(check):
+        raise ValueError("Unexpected mobility source schema")
     meta.write_text(json.dumps(record, indent=2))
-    print(f'Weekly mobility {stamp}: {record["bytes"]:,} bytes', flush=True)
+    print(f"Weekly mobility {stamp}: {record['bytes']:,} bytes", flush=True)
 
 
 def national_matrices(counties, out):
@@ -107,19 +117,23 @@ def national_matrices(counties, out):
     index = dict(zip(counties.fips, range(n)))
     matrices = []
     for week, date in enumerate(WEEKS):
-        path = out / f'mobility_{week}.npz'
+        path = out / f"mobility_{week}.npz"
         if path.exists():
             matrix = sparse.load_npz(path)
         else:
             raw = pd.read_csv(
-                RAW / f"midterm_mobility/{date:%Y_%m_%d}.csv", dtype={'geoid_o': str, 'geoid_d': str})
-            for col in ['geoid_o', 'geoid_d']:
+                RAW / f"midterm_mobility/{date:%Y_%m_%d}.csv",
+                dtype={"geoid_o": str, "geoid_d": str},
+            )
+            for col in ["geoid_o", "geoid_d"]:
                 raw[col] = raw[col].str.zfill(5)
-            raw = raw[raw.geoid_o.isin(index) & raw.geoid_d.isin(index)
-                      & raw.geoid_o.ne(raw.geoid_d)]
+            raw = raw[
+                raw.geoid_o.isin(index) & raw.geoid_d.isin(index) & raw.geoid_o.ne(raw.geoid_d)
+            ]
             matrix = sparse.coo_matrix(
-                (raw.pop_flows.to_numpy(float), (raw.geoid_d.map(index), raw.geoid_o.map(index))), shape=(
-                    n, n)).tocsr()
+                (raw.pop_flows.to_numpy(float), (raw.geoid_d.map(index), raw.geoid_o.map(index))),
+                shape=(n, n),
+            ).tocsr()
             row = np.asarray(matrix.sum(1)).ravel()
             matrix = sparse.diags(np.divide(1, row, out=np.zeros_like(row), where=row > 0)) @ matrix
             sparse.save_npz(path, matrix)
