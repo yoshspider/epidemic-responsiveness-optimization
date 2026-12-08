@@ -1,12 +1,7 @@
-"""Re-create the calibrated weekly proxy lines and compare them with reported cases."""
+"""Re-create the calibrated weekly proxy counts and compare them with reported cases."""
 
 from zipfile import ZipFile
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.ticker import FuncFormatter
 import numpy as np
 import pandas as pd
 
@@ -23,11 +18,7 @@ from epidemic.final_study import (
 from epidemic.responsiveness_mechanisms import optimize
 
 
-PROXIES = {
-    "masking": ("July masking", "#077A78"),
-    "covid_nonhesitancy": ("COVID vaccine non-hesitancy", "#28569C"),
-    "flu_uptake": ("Medicare flu vaccine uptake", "#AD532B"),
-}
+PROXIES = ("masking", "covid_nonhesitancy", "flu_uptake")
 
 
 def replay_weekly():
@@ -106,89 +97,9 @@ def replay_weekly():
     return table
 
 
-def plot(table):
-    navy = "#162F44"
-    gray = "#536A80"
-    plt.rcParams.update(
-        {
-            "font.family": "DejaVu Sans",
-            "axes.labelcolor": navy,
-            "xtick.color": navy,
-            "ytick.color": navy,
-            "text.color": navy,
-        }
-    )
-    fig, ax = plt.subplots(figsize=(13.6, 6.7))
-    fig.subplots_adjust(left=0.115, right=0.96, top=0.68, bottom=0.22)
-    fig.text(
-        0.055,
-        0.94,
-        "Reported cases and modeled infections by proxy",
-        fontsize=25,
-        weight="bold",
-        va="top",
-    )
-    fig.text(
-        0.055,
-        0.84,
-        "Fall 2020 U.S. county replay · Each proxy line uses the demographic planner",
-        fontsize=13,
-        va="top",
-    )
-    x = np.arange(len(table))
-    ax.bar(
-        x,
-        table.nyt_reported_eligible_cases,
-        width=0.68,
-        color="#CCD7E1",
-        label="NYT-reported cases on eligible county-days",
-    )
-    ax.plot(
-        x,
-        table.modeled_no_added_intervention_all_counties,
-        color=gray,
-        lw=2,
-        linestyle="--",
-        label="Modeled infections, no added intervention",
-    )
-    for index, (name, (label, color)) in enumerate(PROXIES.items()):
-        ax.plot(
-            x,
-            table[name + "_ridge_mean_infections"],
-            label=label,
-            color=color,
-            lw=2.1,
-            marker=("o", "s", "^")[index],
-            ms=4.5,
-        )
-    ax.set_xticks(x, [f"{d:%b} {d.day}" for d in table.week_start])
-    ax.set_ylabel("Weekly count")
-    ax.yaxis.set_major_formatter(FuncFormatter(lambda value, _: f"{value / 1e6:.1f}M"))
-    ax.set_ylim(bottom=0)
-    ax.set_axisbelow(True)
-    ax.grid(axis="y", color="#E1E8EE")
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.spines["bottom"].set_color("#CFD9E3")
-    ax.tick_params(length=0, pad=8)
-    ax.legend(
-        loc="lower left", bbox_to_anchor=(-0.005, 1.025), ncols=2, frameon=False, fontsize=10.5
-    )
-    fig.text(
-        0.055,
-        0.053,
-        "Proxy lines show mean modeled infections over 16 paired runs at weekly dose 0.2. "
-        "Reported cases cover the eligible county-days used in calibration.",
-        fontsize=10,
-        color=gray,
-    )
-    fig.savefig(OUT / "figures" / "reported-cases.png", dpi=170, facecolor="white")
-    plt.close(fig)
-
-
 def main():
     table = replay_weekly()
     table.to_csv(OUT / "weekly_proxy_infections.csv", index=False, float_format="%.6f")
-    plot(table)
 
 
 if __name__ == "__main__":

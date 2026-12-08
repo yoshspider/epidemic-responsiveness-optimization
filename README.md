@@ -20,9 +20,7 @@ A dose is the amount of intervention effort per resident. Every planner spends t
 
 ## Reported cases and modeled infections
 
-![Weekly reported cases and modeled infections for the three proxy planners](results/final_study/figures/reported-cases.png)
-
-The gray bars show NYT-reported cases on the county-days used for calibration. The dashed line shows the model with no added intervention. The three colored lines show mean weekly modeled infections across **16 paired runs** using the demographic planner at a weekly dose of **0.2**. The three lines use masking, COVID-19 vaccine non-hesitancy, and Medicare flu vaccination uptake as separate proxies. The observations used for calibration totaled **6,995,303 reported cases**. The model with no added intervention produced **7,027,919 modeled infections** across all modeled county-days. [Weekly values behind the chart](results/final_study/weekly_proxy_infections.csv)
+The historical calibration used 6,995,303 reported cases on eligible county-days. The fitted replay with no added intervention produced 7,027,919 modeled infections across all modeled county-days. Weekly case and proxy counts are available in the [data table](results/final_study/weekly_proxy_infections.csv).
 
 ### How much did better information help?
 
@@ -88,4 +86,4 @@ python -m epidemic.final_study --diagnostics-only
 python -m epidemic.final_study
 ```
 
-To regenerate the weekly proxy figure, install Matplotlib and run `python analysis/weekly_proxy_replay.py`. To download the public inputs and rebuild the calibration, run `python -m epidemic.data` followed by `python -m epidemic.us_weekly_case_calibration`. After calibration, `python -m epidemic.final_study --diagnostics-only --pack-inputs` rebuilds the portable data bundle. The additional validation scripts live in [analysis](analysis/) and write their tables to [outputs](outputs/). Start with [stage3.py](analysis/stage3.py) for the specification checks. Use `python -m epidemic.us_case_calibrated_proxy --target-baseline 3500000` for the original midpoint run.
+To regenerate the weekly proxy counts, run `python analysis/weekly_proxy_replay.py`. To download the public inputs and rebuild the calibration, run `python -m epidemic.data` followed by `python -m epidemic.us_weekly_case_calibration`. After calibration, `python -m epidemic.final_study --diagnostics-only --pack-inputs` rebuilds the portable data bundle. The additional validation scripts live in [analysis](analysis/) and write their tables to [outputs](outputs/). Start with [stage3.py](analysis/stage3.py) for the specification checks. Use `python -m epidemic.us_case_calibrated_proxy --target-baseline 3500000` for the original midpoint run.
