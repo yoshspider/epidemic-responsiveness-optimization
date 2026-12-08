@@ -15,6 +15,9 @@ RAW = Path("data/raw")
 TRANSFORMED = Path("data/transformed")
 WEEKS = pd.date_range("2020-09-07", periods=12, freq="7D")
 SOURCES = {
+    "hhs_hesitancy.csv": "https://data.cdc.gov/api/views/q9mh-h2tw/rows.csv?accessType=DOWNLOAD",
+    "chr_2020.csv": "https://www.countyhealthrankings.org/sites/default/files/media/document/analytic_data2020_0.csv",
+    "county_adjacency2010.txt": "https://www2.census.gov/geo/docs/reference/county_adjacency/county_adjacency2010.txt",
     "nyt_cases_2020.csv": "https://raw.githubusercontent.com/nytimes/covid-19-data/master/us-counties-2020.csv",
     "nyt_mask_use.csv": "https://raw.githubusercontent.com/nytimes/covid-19-data/master/mask-use/mask-use-by-county.csv",
     "census_co_est2019.csv": "https://www2.census.gov/programs-surveys/popest/datasets/2010-2019/counties/totals/co-est2019-alldata.csv",

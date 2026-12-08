@@ -8,6 +8,23 @@ The project studies how knowledge of county responsiveness changes allocation in
 
 **Interpretation:** synthetic mechanism results demonstrate potential. Assigning survey fractions as responsiveness is a modeling assumption; the empirical-input simulations do not identify causal effects of spending.
 
+
+## Final-study extension
+
+[Results and presentation notes](results/final_study/README.md) extend the fall replay with three behavioral proxies, a short budget and transmission sensitivity grid, a state versus county comparison, and matched county borders. The baseline work below is reproducible separately.
+
+Install the existing dependencies and run the final study with the [prepared replay inputs](data/replay-inputs.zip). The data bundle is read directly and the run writes its tables to results/final_study.
+
+~~~bash
+python -m pip install -e .
+python -m unittest discover -s tests -v
+python -m epidemic.final_study --diagnostics-only
+python -m epidemic.final_study
+~~~
+
+The diagnostics check the portable datasets and compare forecast resolution and county borders. The full run also fits the state-held-out demographic predictor and evaluates the three allocation planners. To rebuild the prepared datasets from public sources, run the original download and calibration commands below, then run python -m epidemic.final_study --diagnostics-only --pack-inputs. The bundle contains the aligned proxy and SVI features, calibrated county populations and initial compartments, all 12 mobility matrices, the case-report slice used for the held-out forecast check, and Census adjacency.
+
+
 ## Main result at the smaller budget
 
 In the 12-week U.S. replay, the reference with no added intervention produced **7.03 million modeled infections**. We chose a smaller weekly dose to bring epidemic-only planning near **3.5 million**, then held that dose fixed for all three planners across 16 paired simulation runs.

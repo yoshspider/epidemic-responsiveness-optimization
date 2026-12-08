@@ -1,0 +1,119 @@
+# Behavioral responsiveness in the fall 2020 replay
+
+## What to present first
+
+The original test suite passed, and the paired-binomial simulation agreed exactly with the original implementation on a test case. The original zero-intervention replay produced 7,027,919 modeled infections. At the paperâ€™s illustrative 3.5-million target, rerunning starting commit 06a76b3 gave the county-demographic predictor a **1.27%** reduction and the exact-score planner a **5.00%** reduction against the epidemic-only planner. The archived estimates were 1.27% and 4.97%.
+
+The extension retains the paperâ€™s 12-week retrospective replay, observed weekly mobility, continuous daily SIR updates, population-weighted weekly dose constraint, and exponential response to spending. The three planners receive a constant response of 0.5, a county score estimated by ridge regression, or the exact response score assigned in that simulation. Each comparison uses the same response surface, start, mobility, budget, and random draws. Exact scores represent the upper-information benchmark within that simulation. The exact-score optimizer can start from either comparatorâ€™s feasible schedule. The link between those proxy scores and the real effect of added spending remains an empirical question.
+
+## Does the predictor recover part of the gain?
+
+| Assumed response score | Demographic predictor | Exact score | Exact-score gain recovered |
+| --- | ---: | ---: | ---: |
+| July masking | 1.84% | 5.78% | 32% |
+| COVID-19 vaccine non-hesitancy | 1.17% | 4.66% | 25% |
+| Medicare flu vaccine uptake | 1.88% | 6.19% | 30% |
+
+Each entry is the reduction in mean modeled infections relative to epidemic-only allocation under the same assumed response and calibrated weekly transmission rates. The weekly mean dose is 0.2. Both planners improved on epidemic-only planning in all 16 paired draws for each proxy (adjusted p = 0.0015). The new comparisons also use fixed per-day transmission coefficients of 0.2 and 0.8, crossed with weekly doses of 0.2 and 0.8. The 0.8 transmission coefficient is a stress test far above the fitted fall 2020 range of 0.127â€“0.181 per day. At 0.8, the county optimizer also considers the feasible schedule produced by the statewide SIR under the same information and budget. The original initialization could stop at a worse solution than this feasible schedule. The study still uses the same optimization objective and paired simulation draws.
+
+Ridge uses population, density, and 2018 CDC Social Vulnerability Index characteristics. Five folds hold out entire states. Held-out mean absolute error on the response-rank scale fell from about 0.25 with the constant baseline to 0.207 for masking, 0.210 for non-hesitancy, and 0.186 for flu uptake. The state-paired improvements passed the Holm-adjusted two-sided sign tests for all three proxies. These tests measure how well the model predicts the observed proxies. The allocation tests separately measure whether those predictions improve the simulated planning outcome. [Prediction tests](prediction_tests.csv) Â· [Paired allocation tests](allocation_tests.csv) Â· [Trial-level infections](allocation_trials.csv)
+
+## Budget and transmission sensitivity
+
+The cells show the demographic predictor and exact-score reductions in mean modeled infections, respectively. Positive percentages favor the planner over epidemic-only allocation within that proxyâ€™s replay.
+
+| Weekly dose | Daily transmission coefficient | July masking | COVID non-hesitancy | Flu uptake |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.2 | 0.2 | 2.57% / 7.93% | 1.48% / 6.30% | 2.45% / 8.47% |
+| 0.2 | 0.8 | 6.76% / 6.81% | 6.40% / 6.47% | 1.23% / 4.66% |
+| 0.8 | 0.2 | 13.30% / 31.37% | 15.27% / 34.41% | 1.31% / 17.02% |
+| 0.8 | 0.8 | 0.33% / 12.00% | 8.78% / 14.23% | 2.66% / 12.59% |
+
+The paired p-values and the signs of the individual runs are in the [allocation tests](allocation_tests.csv). At dose 0.2 and transmission 0.8, exact masking scores improved on the demographic predictor by only 0.054%, even though the effect had the same sign in all 16 runs.
+
+## Does state aggregation matter?
+
+In the four-week chronological holdout, state-level incidence forecasts from the aggregated county model and the statewide SIR had mean absolute errors of **20.78 and 20.81 cases per 100,000 people per day**. The state-paired sign test gave **p = 0.755** across 41 states or state-equivalent jurisdictions with full coverage of the scoring window. Each weekly forecast starts from the same reports available before that week. Both models use the transmission specification fitted on the first eight weeks, and forecast errors are scored on shared county reporting support. The state SIR preserves county mobility folded into state-to-state exposure, including within-state flow.
+
+A separate planning comparison uses July masking and the same demographic county predictions for both resolutions. The statewide SIR plans one dose per resident within each state using population-weighted predictions. Both policies are evaluated in the same county simulator. Under calibrated transmission and weekly dose 0.2, the county plan produced **8.97% fewer modeled infections** than the statewide plan (222,710 on average, adjusted p = 0.0015). This comparison uses masking and evaluates allocation within the county simulator. [Forecast errors by state](state_errors.csv) Â· [Paired allocation tests](allocation_tests.csv)
+
+## Do matched counties differ across state lines?
+
+| Proxy | Cross-state median absolute gap | Within-state median absolute gap | Holm-adjusted p |
+| --- | ---: | ---: | ---: |
+| July masking | 3.80 pp | 4.15 pp | 0.263 |
+| COVID-19 vaccine non-hesitancy | 5.19 pp | 0.00 pp | 0.0012 |
+| Medicare flu vaccine uptake | 6.00 pp | 4.00 pp | 0.231 |
+
+The comparison uses 89 triples across 20 state borders that share no states. Each triple pairs a county with a demographically close Census neighbor across the state line and a neighbor in the same state at a similar demographic distance. Matching uses pre-pandemic poverty, age, minority population share, unemployment, education, population, and density. Both neighbors must fall within 0.75 standardized units of the anchor in root-mean-square demographic distance, and the two distances must differ by no more than 0.15. Counties appear once. The two-sided sign test uses each borderâ€™s mean excess gap, with Holm correction across the three proxies.
+
+HHS estimates county non-hesitancy from survey models that include state of residence and demographic data. It apportions estimates from Census microdata areas to counties, which can give multiple counties the same value. The sharp border pattern is consistent with state-linked variation already built into those estimates. The design cannot isolate policy from how HHS estimated the measure or other state differences. The masking and flu results are inconclusive at this sample size. [Border tests](border_tests.csv) Â· [Matched triples](border_matches.csv) Â· [HHS methodology](https://aspe.hhs.gov/system/files/pdf/265341/vaccine-hesitancy-COVID-19-Methodology.pdf)
+
+## Datasets and analysis choices
+
+The [portable inputs](../../data/replay-inputs.zip) contain the aligned county table, fitted rates, initial compartments, all 12 mobility matrices, case reports used for the forecast check, Census adjacency, and source download records. Datasets use five-digit county FIPS keys. The three proxies have usable values for 99.94% of the replay population. Those common observations define each percentile scale. Counties with a missing proxy stay in the epidemic network with the neutral response of 0.5 in all three experiments. At each budget and rate, the paired two-sided sign tests use 16 matched simulation seeds. Holm adjustment covers all allocation contrasts. Statistical significance here reflects the consistency of simulated differences across those draws.
+
+The paperâ€™s July NYT masking measure remains the primary replay proxy. HHS vaccine non-hesitancy is a retrospective sensitivity input from May 26 to June 7, 2021. The added flu measure is the 2017 share of eligible Medicare enrollees receiving flu vaccine and predates the replay. It reflects actual uptake in that population and may partly reflect vaccine access. Each world assigns a different proxy as the modelâ€™s response score, so compare each planner to its own worldâ€™s epidemic-only baseline. [NYT masking data](https://github.com/nytimes/covid-19-data/tree/master/mask-use) Â· [HHS county estimates](https://data.cdc.gov/Vaccinations/Vaccine-Hesitancy-for-COVID-19-County-and-local-es/q9mh-h2tw) Â· [County Health Rankings 2020 documentation](https://www.countyhealthrankings.org/sites/default/files/media/document/2020%20Analytic%20Documentation_0.pdf) Â· [Census adjacency](https://www.census.gov/geographies/reference-files/2010/geo/county-adjacency.html)
+
+The model inputs retain the original NYT case reports, Census population estimates, CDC SVI, and GeoDS mobility. [NYT case reports](https://github.com/nytimes/covid-19-data) Â· [Census county population estimates](https://www.census.gov/data/tables/time-series/demo/popest/2010s-counties-total.html) Â· [CDC SVI data](https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html) Â· [GeoDS mobility](https://github.com/GeoDS/COVID19USFlows-WeeklyFlows)
+
+## Numerical results and statistical tests
+
+The tables report two-sided paired sign tests. Allocation compares matched simulation seeds, prediction compares held-out jurisdictions, and the border analysis compares state-disjoint border groups. Holm adjustment is applied within each family of contrasts.
+
+### Original replay verification
+
+| Planner | Original replay mean infections | Reproduced mean infections | Reproduced reduction |
+| --- | ---: | ---: | ---: |
+| Epidemic only | 3,500,157 | 3,500,127 | Reference |
+| Demographic predictor | 3,455,778 | 3,455,836 | 1.27% |
+| Exact masking score | 3,326,142 | 3,325,201 | 5.00% |
+
+### Calibrated allocation and prediction
+
+![Modeled gains and holdout prediction errors](figures/responsiveness.png)
+
+| Proxy | Epidemic-only mean infections | Predictor mean infections | Exact-score mean infections | Predictor/exact improvement, paired wins | Raw p | Holm p |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| July masking | 2,301,196 | 2,258,746 | 2,168,269 | 16/16, 16/16 | 3.05176e-05 | 0.00152588 |
+| COVID non-hesitancy | 2,558,098 | 2,528,286 | 2,438,983 | 16/16, 16/16 | 3.05176e-05 | 0.00152588 |
+| Medicare flu uptake | 2,417,929 | 2,372,545 | 2,268,185 | 16/16, 16/16 | 3.05176e-05 | 0.00152588 |
+
+| Proxy | Constant MAE | Predictor MAE | Better jurisdictions | Raw p | Holm p |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| July masking | 0.2500 | 0.2065 | 45/51 | 1.8324e-08 | 3.6647e-08 |
+| COVID non-hesitancy | 0.2500 | 0.2100 | 38/51 | 0.00062104 | 0.00062104 |
+| Medicare flu uptake | 0.2499 | 0.1858 | 46/51 | 2.328e-09 | 6.984e-09 |
+
+### Budget and transmission sensitivity
+
+![Four budget and transmission comparisons](figures/sensitivity.png)
+
+[All 50 allocation tests, including exact versus demographic and county versus statewide](allocation_tests.csv) · [All 800 trial-level infection totals](allocation_trials.csv)
+
+### Geographic resolution
+
+![Forecast errors and allocation by geographic resolution](figures/state-resolution.png)
+
+| Test | Effect | Positive pairs | Raw p | Holm p |
+| --- | ---: | ---: | ---: | ---: |
+| County vs statewide forecast | 20.78 vs 20.81 MAE | 22/41 | 0.75523 | One test |
+| County vs statewide allocation, dose 0.2, transmission calibrated | 8.97% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
+| County vs statewide allocation, dose 0.2, transmission 0.2 | 13.00% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
+| County vs statewide allocation, dose 0.2, transmission 0.8 | 1.16% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
+| County vs statewide allocation, dose 0.8, transmission 0.2 | 16.49% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
+| County vs statewide allocation, dose 0.8, transmission 0.8 | 4.95% fewer infections | 16/16 | 3.05176e-05 | 0.00152588 |
+
+[State-by-state forecast errors](state_errors.csv)
+
+### Matched state borders
+
+![Matched county gaps within states and across borders](figures/border-matches.png)
+
+| Proxy | Matched triples | Cross-state median, pp | Within-state median, pp | Median border excess, pp | Positive borders | Raw p | Holm p |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| July masking | 89 | 3.80 | 4.15 | 1.05 | 13/20 | 0.26318 | 0.26318 |
+| COVID non-hesitancy | 89 | 5.19 | 0.00 | 4.60 | 18/20 | 0.00040245 | 0.0012074 |
+| Medicare flu uptake | 89 | 6.00 | 4.00 | 1.14 | 14/20 | 0.11532 | 0.23064 |
+
+[Matched county triples](border_matches.csv) · [Border tests](border_tests.csv) · [Aligned county data](county_inputs.csv) · [Reproducible input bundle](../../data/replay-inputs.zip)
